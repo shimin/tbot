@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+
 	"gitlab.com/knopkalab/tbot"
 	"gitlab.com/knopkalab/tbot/dto"
 )
@@ -86,8 +87,8 @@ func TestTBot(t *testing.T) {
 			case "on":
 				err = client.SetChatMenuButton(&dto.RequestSetChatMenuButton{
 					ChatID: u.Message.Chat.ID,
-					MenuButton: dto.MenuButtonWebApp{
-						Type: "web_app",
+					MenuButton: &dto.MenuButton{
+						Type: dto.MenuButtonWebApp,
 						Text: "Enter to yandex app",
 						WebApp: &dto.WebAppInfo{
 							URL: "https://ya.ru",

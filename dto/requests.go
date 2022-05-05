@@ -604,8 +604,7 @@ type RequestSetChatMenuButton struct {
 	// Optional. Unique identifier for the target private chat. If not specified, default bot's menu button will be changed
 	ChatID int64 `json:"chat_id,omitempty"`
 	// Optional. A JSON-serialized object for the bot's new menu button. Defaults to MenuButtonDefault
-	// MenuButtonCommands or MenuButtonWebApp or MenuButtonDefault
-	MenuButton MenuButton `json:"menu_button,omitempty"`
+	MenuButton *MenuButton `json:"menu_button,omitempty"`
 }
 
 // Use this method to get the current value of the bot's menu button in a private chat, or the default menu button.

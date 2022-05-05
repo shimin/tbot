@@ -1068,38 +1068,22 @@ type BotCommand struct {
 	Description string `json:"description,omitempty"`
 }
 
-// MenuButtonCommands or MenuButtonWebApp or MenuButtonDefault
-type MenuButton interface {
-	IsMenuButton()
-}
+type MenuButtonType string
 
-// Represents a menu button, which opens the bot's list of commands
-type MenuButtonCommands struct {
-	// Type of the button, must be commands
-	Type string `json:"type,omitempty"`
-}
+const (
+	MenuButtonDefault  MenuButtonType = "default"
+	MenuButtonCommands MenuButtonType = "commands"
+	MenuButtonWebApp   MenuButtonType = "web_app"
+)
 
-func (MenuButtonCommands) IsMenuButton()
-
-// Represents a menu button, which launches a Web App
-type MenuButtonWebApp struct {
-	// Type of the button, must be web_app
-	Type string `json:"type,omitempty"`
+type MenuButton struct {
+	// Type of the button
+	Type MenuButtonType `json:"type,omitempty"`
 	// Text on the button
 	Text string `json:"text,omitempty"`
 	// Description of the Web App that will be launched when the user presses the button. The Web App will be able to send an arbitrary message on behalf of the user using the method answerWebAppQuery.
 	WebApp *WebAppInfo `json:"web_app,omitempty"`
 }
-
-func (MenuButtonWebApp) IsMenuButton()
-
-// Describes that no specific value for the menu button was set
-type MenuButtonDefault struct {
-	// Type of the button, must be default
-	Type string `json:"type,omitempty"`
-}
-
-func (MenuButtonDefault) IsMenuButton()
 
 // Contains information about why a request was unsuccessful
 type ResponseParameters struct {

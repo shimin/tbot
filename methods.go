@@ -136,7 +136,7 @@ func (c *Client) SetChatMenuButton(req *dto.RequestSetChatMenuButton) error {
 	return c.Do("setChatMenuButton", req, nil)
 }
 
-func (c *Client) GetChatMenuButton(req *dto.RequestGetChatMenuButton) (dto.AnswerMenuButton, error) {
-	var res dto.AnswerMenuButton
-	return res, c.Do("getChatMenuButton", req, &res)
+func (c *Client) GetChatMenuButton(req *dto.RequestGetChatMenuButton) (*dto.MenuButton, error) {
+	var res dto.MenuButton
+	return &res, c.Do("getChatMenuButton", req, &res)
 }
