@@ -1055,14 +1055,6 @@ type BotCommand struct {
 	Description string `json:"description,omitempty"`
 }
 
-// This object describes the bot's menu button in a private chat. It should be one of
-// - MenuButtonCommands
-// - MenuButtonWebApp
-// - MenuButtonDefault
-// If a menu button other than MenuButtonDefault is set for a private chat, then it is applied in the chat.
-// Otherwise the default menu button is applied. By default, the menu button opens the list of bot commands.
-type MenuButton = jsonBytesField
-
 // Represents a menu button, which opens the bot's list of commands
 type MenuButtonCommands struct {
 	// Type of the button, must be commands

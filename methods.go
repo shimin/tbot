@@ -131,3 +131,12 @@ func (c *Client) GetUpdates(req *dto.RequestGetUpdates) ([]*dto.Update, error) {
 	var res []*dto.Update
 	return res, c.Do("getUpdates", req, &res)
 }
+
+func (c *Client) SetChatMenuButton(req *dto.RequestSetChatMenuButton) error {
+	return c.Do("setChatMenuButton", req, nil)
+}
+
+func (c *Client) GetChatMenuButton(req *dto.RequestGetChatMenuButton) (dto.AnswerMenuButton, error) {
+	var res dto.AnswerMenuButton
+	return res, c.Do("getChatMenuButton", req, &res)
+}

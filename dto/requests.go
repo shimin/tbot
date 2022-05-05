@@ -598,3 +598,19 @@ type RequestGetUpdates struct {
 	// Please note that this parameter doesn't affect updates created before the call to the getUpdates, so unwanted updates may be received for a short period of time.
 	AllowedUpdates []string `json:"allowed_updates,omitempty"`
 }
+
+// Use this method to change the bot's menu button in a private chat, or the default menu button. Returns True on success.
+type RequestSetChatMenuButton struct {
+	// Optional. Unique identifier for the target private chat. If not specified, default bot's menu button will be changed
+	ChatID int64 `json:"chat_id,omitempty"`
+	// Optional. A JSON-serialized object for the bot's new menu button. Defaults to MenuButtonDefault
+	// values: MenuButtonCommands, MenuButtonWebApp, MenuButtonDefault
+	MenuButton interface{} `json:"menu_button,omitempty"`
+}
+
+// Use this method to get the current value of the bot's menu button in a private chat, or the default menu button.
+// Returns MenuButton on success.
+type RequestGetChatMenuButton struct {
+	// Optional. Unique identifier for the target private chat. If not specified, default bot's menu button will be returned
+	ChatID int64 `json:"chat_id,omitempty"`
+}

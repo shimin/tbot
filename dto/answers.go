@@ -87,3 +87,11 @@ type Update struct {
 	// Optional. A request to join the chat has been sent. The bot must have the can_invite_users administrator right in the chat to receive these updates.
 	ChatJoinRequest *ChatJoinRequest `json:"chat_join_request,omitempty"`
 }
+
+// This object describes the bot's menu button in a private chat. It should be one of
+// - MenuButtonCommands
+// - MenuButtonWebApp
+// - MenuButtonDefault
+// If a menu button other than MenuButtonDefault is set for a private chat, then it is applied in the chat.
+// Otherwise the default menu button is applied. By default, the menu button opens the list of bot commands.
+type AnswerMenuButton = jsonBytesField
