@@ -78,7 +78,7 @@ type Chat struct {
 	// Returned only in getChat
 	SlowModeDelay int `json:"slow_mode_delay,omitempty"`
 	// Optional. The time after which all messages sent to the chat will be automatically deleted; in seconds. Returned only in getChat
-	Message_AutoDeleteTime int `json:"message_auto_delete_time,omitempty"`
+	MessageAutoDeleteTime int `json:"message_auto_delete_time,omitempty"`
 	// Optional. True, if messages from the chat can't be forwarded to other chats. Returned only in getChat
 	HasProtectedContent bool `json:"has_protected_content,omitempty"`
 	// Optional. For supergroups, name of group sticker set. Returned only in getChat
@@ -501,7 +501,7 @@ type Poll struct {
 	// List of poll options
 	Options []*PollOption `json:"options,omitempty"`
 	// Total number of users that voted in the poll
-	Total_voter_count int64 `json:"total_voter_count,omitempty"`
+	TotalVoterCount int64 `json:"total_voter_count,omitempty"`
 	// True, if the poll is closed
 	IsClosed bool `json:"is_closed,omitempty"`
 	// True, if the poll is anonymous
@@ -657,7 +657,7 @@ type ReplyKeyboardMarkup struct {
 
 // This object represents one button of the reply keyboard.
 // For simple text buttons string can be used instead of this object to specify text of the button.
-// Optional fields web_app, request_contact, request_location, and request_poll are mutually exclusive.
+// Optional. fields web_app, request_contact, request_location, and request_poll are mutually exclusive.
 type KeyboardButton struct {
 	// Text of the button. If none of the optional fields are used, it will be sent as a message when the button is pressed
 	Text string `json:"text,omitempty"`
@@ -863,7 +863,7 @@ type ChatAdministratorRights struct {
 	// True, if the administrator can delete messages of other users
 	CanDeleteMessages bool `json:"can_delete_messages"`
 	// True, if the administrator can manage video chats
-	CanManage_videoChats bool `json:"can_manage_video_chats"`
+	CanManageVideoChats bool `json:"can_manage_video_chats"`
 	// True, if the administrator can restrict, ban or unban chat members
 	CanRestrictMembers bool `json:"can_restrict_members"`
 	// True, if the administrator can add new administrators with a subset of their own privileges or demote administrators that he has promoted, directly or indirectly (promoted by administrators that were appointed by the user)
@@ -1099,10 +1099,10 @@ type ResponseParameters struct {
 // - InputMediaAudio
 // - InputMediaPhoto
 // - InputMediaVideo
-type InputMedia = jsonBytesField
+type InputMedia interface{}
 
 // InputFile or string
-type ImputMediaThumb jsonBytesField
+type ImputMediaThumb interface{}
 
 // Represents a photo to be sent.
 type InputMediaPhoto struct {
@@ -1148,7 +1148,11 @@ type InputMediaAnimation struct {
 	Type string `json:"type,omitempty"`
 	// File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More info on Sending Files »
 	Media string `json:"media,omitempty"`
-	// Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More info on Sending Files »
+	// Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side.
+	// The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320.
+	// Ignored if the file is not uploaded using multipart/form-data.
+	// Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail
+	// was uploaded using multipart/form-data under <file_attach_name>. More info on Sending Files »
 	Thumb ImputMediaThumb `json:"thumb,omitempty"`
 	// Optional. Caption of the animation to be sent, 0-1024 characters after entities parsing
 	Caption string `json:"caption,omitempty"`
@@ -1170,7 +1174,11 @@ type InputMediaAudio struct {
 	Type string `json:"type,omitempty"`
 	// File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More info on Sending Files »
 	Media string `json:"media,omitempty"`
-	// Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More info on Sending Files »
+	// Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side.
+	// The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320.
+	// Ignored if the file is not uploaded using multipart/form-data.
+	// Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail
+	// was uploaded using multipart/form-data under <file_attach_name>. More info on Sending Files »
 	Thumb ImputMediaThumb `json:"thumb,omitempty"`
 	// Optional. Caption of the audio to be sent, 0-1024 characters after entities parsing
 	Caption string `json:"caption,omitempty"`
@@ -1192,7 +1200,11 @@ type InputMediaDocument struct {
 	Type string `json:"type,omitempty"`
 	// File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More info on Sending Files »
 	Media string `json:"media,omitempty"`
-	// Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More info on Sending Files »
+	// Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side.
+	// The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320.
+	// Ignored if the file is not uploaded using multipart/form-data.
+	// Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail
+	// was uploaded using multipart/form-data under <file_attach_name>. More info on Sending Files »
 	Thumb ImputMediaThumb `json:"thumb,omitempty"`
 	// Optional. Caption of the document to be sent, 0-1024 characters after entities parsing
 	Caption string `json:"caption,omitempty"`
@@ -1205,9 +1217,6 @@ type InputMediaDocument struct {
 }
 
 // ========================================================================
-
-// invoiceChatID integer or string
-type invoiceChatID = jsonBytesField
 
 // This object represents a portion of the price for goods or services.
 type LabeledPrice struct {
