@@ -6,7 +6,6 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"gitlab.com/knopkalab/tbot"
-	"gitlab.com/knopkalab/tbot/dto"
 )
 
 func TestTBot(t *testing.T) {
@@ -17,7 +16,7 @@ func TestTBot(t *testing.T) {
 
 	var offset int64 = 497141779
 	for {
-		updates, err := client.GetUpdates(&dto.RequestGetUpdates{
+		updates, err := client.GetUpdates(&tbot.RequestGetUpdates{
 			Offset:  offset + 1,
 			Limit:   100,
 			Timeout: 10,
@@ -36,15 +35,15 @@ func TestTBot(t *testing.T) {
 
 			switch u.Message.Text {
 			case "board":
-				_, err = client.SendMessage(&dto.RequestSendMessage{
+				_, err = client.SendMessage(&tbot.RequestSendMessage{
 					ChatID: u.Message.Chat.ID,
 					Text:   "Держи keyboard",
-					ReplyMarkup: dto.ReplyKeyboardMarkup{
-						Keyboard: [][]dto.KeyboardButton{
+					ReplyMarkup: tbot.ReplyKeyboardMarkup{
+						Keyboard: [][]tbot.KeyboardButton{
 							{
-								dto.KeyboardButton{
+								tbot.KeyboardButton{
 									Text: "enter to google base",
-									WebApp: &dto.WebAppInfo{
+									WebApp: &tbot.WebAppInfo{
 										URL: "https://google.com",
 									},
 								},
@@ -54,15 +53,15 @@ func TestTBot(t *testing.T) {
 				})
 				assert.NoError(t, err)
 			case "menu":
-				_, err = client.SendMessage(&dto.RequestSendMessage{
+				_, err = client.SendMessage(&tbot.RequestSendMessage{
 					ChatID: u.Message.Chat.ID,
 					Text:   "Держи кнопка-меню",
-					ReplyMarkup: dto.InlineKeyboardMarkup{
-						InlineKeyboard: [][]dto.InlineKeyboardButton{
+					ReplyMarkup: tbot.InlineKeyboardMarkup{
+						InlineKeyboard: [][]tbot.InlineKeyboardButton{
 							{
-								dto.InlineKeyboardButton{
+								tbot.InlineKeyboardButton{
 									Text: "enter to google app",
-									WebApp: &dto.WebAppInfo{
+									WebApp: &tbot.WebAppInfo{
 										URL: "https://www.google.am/search?q=kek&source=lnms&tbm=isch",
 									},
 								},
@@ -72,25 +71,25 @@ func TestTBot(t *testing.T) {
 				})
 				assert.NoError(t, err)
 			case "off":
-				err = client.SetChatMenuButton(&dto.RequestSetChatMenuButton{
+				err = client.SetChatMenuButton(&tbot.RequestSetChatMenuButton{
 					ChatID: u.Message.Chat.ID,
 				})
 				assert.NoError(t, err)
-				_, err = client.SendMessage(&dto.RequestSendMessage{
+				_, err = client.SendMessage(&tbot.RequestSendMessage{
 					ChatID: u.Message.Chat.ID,
 					Text:   "off",
-					ReplyMarkup: dto.ReplyKeyboardRemove{
+					ReplyMarkup: tbot.ReplyKeyboardRemove{
 						RemoveKeyboard: true,
 					},
 				})
 				assert.NoError(t, err)
 			case "on":
-				err = client.SetChatMenuButton(&dto.RequestSetChatMenuButton{
+				err = client.SetChatMenuButton(&tbot.RequestSetChatMenuButton{
 					ChatID: u.Message.Chat.ID,
-					MenuButton: &dto.MenuButton{
-						Type: dto.MenuButtonWebApp,
+					MenuButton: &tbot.MenuButton{
+						Type: tbot.MenuButtonWebApp,
 						Text: "Enter to yandex app",
-						WebApp: &dto.WebAppInfo{
+						WebApp: &tbot.WebAppInfo{
 							URL: "https://ya.ru",
 						},
 					},
@@ -98,7 +97,7 @@ func TestTBot(t *testing.T) {
 				assert.NoError(t, err)
 			}
 
-			_, err = client.SendMessage(&dto.RequestSendMessage{
+			_, err = client.SendMessage(&tbot.RequestSendMessage{
 				ChatID: u.Message.Chat.ID,
 				Text:   u.Message.Text,
 			})

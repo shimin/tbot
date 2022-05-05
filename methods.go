@@ -1,142 +1,138 @@
 package tbot
 
-import (
-	"gitlab.com/knopkalab/tbot/dto"
-)
-
-func (c *Client) GetMe() (*dto.User, error) {
-	var res dto.User
+func (c *Client) GetMe() (*User, error) {
+	var res User
 	return &res, c.Do("getMe", nil, &res)
 }
 
-func (c *Client) SendInvoice(req *dto.RequestSendInvoice) (*dto.Message, error) {
-	var res dto.Message
+func (c *Client) SendInvoice(req *RequestSendInvoice) (*Message, error) {
+	var res Message
 	return &res, c.Do("sendInvoice", req, &res)
 }
 
-func (c *Client) SendMessage(req *dto.RequestSendMessage) (*dto.Message, error) {
-	var res dto.Message
+func (c *Client) SendMessage(req *RequestSendMessage) (*Message, error) {
+	var res Message
 	return &res, c.Do("sendMessage", req, &res)
 }
 
-func (c *Client) ForwardMessage(req *dto.RequestForwardMessage) (*dto.Message, error) {
-	var res dto.Message
+func (c *Client) ForwardMessage(req *RequestForwardMessage) (*Message, error) {
+	var res Message
 	return &res, c.Do("forwardMessage", req, &res)
 }
 
-func (c *Client) SendPhoto(req *dto.RequestSendPhoto) (*dto.Message, error) {
+func (c *Client) SendPhoto(req *RequestSendPhoto) (*Message, error) {
 	// may be with files
-	var res dto.Message
+	var res Message
 	return &res, c.Do("sendPhoto", req, &res)
 }
 
-func (c *Client) SendAudio(req *dto.RequestSendAudio) (*dto.Message, error) {
+func (c *Client) SendAudio(req *RequestSendAudio) (*Message, error) {
 	// may be with files
-	var res dto.Message
+	var res Message
 	return &res, c.Do("sendAudio", req, &res)
 }
 
-func (c *Client) SendDocument(req *dto.RequestSendDocument) (*dto.Message, error) {
+func (c *Client) SendDocument(req *RequestSendDocument) (*Message, error) {
 	// may be with files
-	var res dto.Message
+	var res Message
 	return &res, c.Do("sendDocument", req, &res)
 }
 
-func (c *Client) SendVideo(req *dto.RequestSendVideo) (*dto.Message, error) {
+func (c *Client) SendVideo(req *RequestSendVideo) (*Message, error) {
 	// may be with files
-	var res dto.Message
+	var res Message
 	return &res, c.Do("sendVideo", req, &res)
 }
 
-func (c *Client) SendMediaGroup(req *dto.RequestSendMediaGroup) ([]*dto.Message, error) {
-	var res []*dto.Message
+func (c *Client) SendMediaGroup(req *RequestSendMediaGroup) ([]*Message, error) {
+	var res []*Message
 	return res, c.Do("sendMediaGroup", req, &res)
 }
 
-func (c *Client) SendLocation(req *dto.RequestSendLocation) (*dto.Message, error) {
-	var res dto.Message
+func (c *Client) SendLocation(req *RequestSendLocation) (*Message, error) {
+	var res Message
 	return &res, c.Do("sendLocation", req, &res)
 }
 
-func (c *Client) EditMessageLiveLocation(req *dto.RequestEditMessageLiveLocation) (*dto.Message, error) {
-	var res dto.Message
+func (c *Client) EditMessageLiveLocation(req *RequestEditMessageLiveLocation) (*Message, error) {
+	var res Message
 	return &res, c.Do("editMessageLiveLocation", req, &res)
 }
 
-func (c *Client) StopMessageLiveLocation(req *dto.RequestStopMessageLiveLocation) (*dto.Message, error) {
-	var res dto.Message
+func (c *Client) StopMessageLiveLocation(req *RequestStopMessageLiveLocation) (*Message, error) {
+	var res Message
 	return &res, c.Do("stopMessageLiveLocation", req, &res)
 }
 
-func (c *Client) SendVenue(req *dto.RequestSendVenue) (*dto.Message, error) {
-	var res dto.Message
+func (c *Client) SendVenue(req *RequestSendVenue) (*Message, error) {
+	var res Message
 	return &res, c.Do("sendVenue", req, &res)
 }
 
-func (c *Client) SendChatAction(req *dto.RequestSendChatAction) error {
+func (c *Client) SendChatAction(req *RequestSendChatAction) error {
 	return c.Do("sendChatAction", req, nil)
 }
 
-func (c *Client) GetFile(req *dto.RequestGetFile) (*dto.File, error) {
-	var res dto.File
+func (c *Client) GetFile(req *RequestGetFile) (*File, error) {
+	var res File
 	return &res, c.Do("getFile", req, &res)
 }
 
-func (c *Client) PinChatMessage(req *dto.RequestPinChatMessage) error {
+func (c *Client) PinChatMessage(req *RequestPinChatMessage) error {
 	return c.Do("pinChatMessage", req, nil)
 }
 
-func (c *Client) UnpinChatMessage(req *dto.RequestUnpinChatMessage) error {
+func (c *Client) UnpinChatMessage(req *RequestUnpinChatMessage) error {
 	return c.Do("unpinChatMessage", req, nil)
 }
 
-func (c *Client) UnpinAllChatMessages(req *dto.RequestUnpinAllChatMessages) error {
+func (c *Client) UnpinAllChatMessages(req *RequestUnpinAllChatMessages) error {
 	return c.Do("unpinAllChatMessages", req, nil)
 }
 
-func (c *Client) LeaveChat(req *dto.RequestLeaveChat) error {
+func (c *Client) LeaveChat(req *RequestLeaveChat) error {
 	return c.Do("leaveChat", req, nil)
 }
 
-func (c *Client) GetChat(req *dto.RequestGetChat) (*dto.Chat, error) {
-	var res dto.Chat
+func (c *Client) GetChat(req *RequestGetChat) (*Chat, error) {
+	var res Chat
 	return &res, c.Do("getChat", req, &res)
 }
 
-func (c *Client) EditMessageText(req *dto.RequestEditMessageText) (*dto.Message, error) {
-	var res dto.Message
+func (c *Client) EditMessageText(req *RequestEditMessageText) (*Message, error) {
+	var res Message
 	return &res, c.Do("editMessageText", req, &res)
 }
 
-func (c *Client) EditMessageCaption(req *dto.RequestEditMessageCaption) (*dto.Message, error) {
-	var res dto.Message
+func (c *Client) EditMessageCaption(req *RequestEditMessageCaption) (*Message, error) {
+	var res Message
 	return &res, c.Do("editMessageCaption", req, &res)
 }
 
-func (c *Client) SendPoll(req *dto.RequestSendPoll) (*dto.Message, error) {
-	var res dto.Message
+func (c *Client) SendPoll(req *RequestSendPoll) (*Message, error) {
+	var res Message
 	return &res, c.Do("sendPoll", req, &res)
 }
 
-func (c *Client) StopPoll(req *dto.RequestStopPoll) (*dto.Poll, error) {
-	var res dto.Poll
+func (c *Client) StopPoll(req *RequestStopPoll) (*Poll, error) {
+	var res Poll
 	return &res, c.Do("stopPoll", req, &res)
 }
 
-func (c *Client) DeleteMessage(req *dto.RequestDeleteMessage) error {
+func (c *Client) DeleteMessage(req *RequestDeleteMessage) error {
 	return c.Do("deleteMessage", req, nil)
 }
 
-func (c *Client) GetUpdates(req *dto.RequestGetUpdates) ([]*dto.Update, error) {
-	var res []*dto.Update
+func (c *Client) GetUpdates(req *RequestGetUpdates) ([]*Update, error) {
+	var res []*Update
 	return res, c.Do("getUpdates", req, &res)
 }
 
-func (c *Client) SetChatMenuButton(req *dto.RequestSetChatMenuButton) error {
+func (c *Client) SetChatMenuButton(req *RequestSetChatMenuButton) error {
 	return c.Do("setChatMenuButton", req, nil)
 }
 
-func (c *Client) GetChatMenuButton(req *dto.RequestGetChatMenuButton) (*dto.MenuButton, error) {
-	var res dto.MenuButton
+func (c *Client) GetChatMenuButton(req *RequestGetChatMenuButton) (*MenuButton, error) {
+	var res MenuButton
 	return &res, c.Do("getChatMenuButton", req, &res)
 }

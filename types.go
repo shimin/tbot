@@ -1,4 +1,4 @@
-package dto
+package tbot
 
 // File to send. Pass a file_id as string to send a file that exists on the Telegram servers (recommended),
 // pass an HTTP URL as a string for Telegram to get a file from the Internet, or upload a new one using multipart/form-data.
