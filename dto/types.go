@@ -11,11 +11,6 @@ func (r jsonBytesField) MarshalJSON() ([]byte, error) {
 	return r, nil
 }
 
-// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
-type AnyMarkup interface {
-	IsMarkup()
-}
-
 // Unix time seconds
 type Unix int64
 
@@ -686,6 +681,11 @@ type KeyboardButtonPollType struct {
 	Type string `json:"type"`
 }
 
+// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
+type ReplyMarkup interface {
+	IsMarkup()
+}
+
 // Upon receiving a message with this object, Telegram clients will remove the current custom keyboard and display the default letter-keyboard.
 // By default, custom keyboards are displayed until a new keyboard is sent by a bot.
 // An exception is made for one-time keyboards that are hidden immediately after the user presses a button (see ReplyKeyboardMarkup).
@@ -1068,11 +1068,18 @@ type BotCommand struct {
 	Description string `json:"description,omitempty"`
 }
 
+// MenuButtonCommands or MenuButtonWebApp or MenuButtonDefault
+type MenuButton interface {
+	IsMenuButton()
+}
+
 // Represents a menu button, which opens the bot's list of commands
 type MenuButtonCommands struct {
 	// Type of the button, must be commands
 	Type string `json:"type,omitempty"`
 }
+
+func (MenuButtonCommands) IsMenuButton()
 
 // Represents a menu button, which launches a Web App
 type MenuButtonWebApp struct {
@@ -1084,11 +1091,15 @@ type MenuButtonWebApp struct {
 	WebApp *WebAppInfo `json:"web_app,omitempty"`
 }
 
+func (MenuButtonWebApp) IsMenuButton()
+
 // Describes that no specific value for the menu button was set
 type MenuButtonDefault struct {
 	// Type of the button, must be default
 	Type string `json:"type,omitempty"`
 }
+
+func (MenuButtonDefault) IsMenuButton()
 
 // Contains information about why a request was unsuccessful
 type ResponseParameters struct {
