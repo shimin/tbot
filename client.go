@@ -81,3 +81,14 @@ func (res *clientResponse) Error() string {
 	}
 	return fmt.Sprintf("%d: %s", res.ErrorCode, res.Description)
 }
+
+type jsonBytesField []byte
+
+func (r *jsonBytesField) UnmarshalJSON(b []byte) error {
+	*r = b
+	return nil
+}
+
+func (r jsonBytesField) MarshalJSON() ([]byte, error) {
+	return r, nil
+}

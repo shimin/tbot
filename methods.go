@@ -123,7 +123,7 @@ func (c *Client) DeleteMessage(req *dto.RequestDeleteMessage) error {
 	return c.Do("deleteMessage", req, nil)
 }
 
-func (c *Client) getUpdates(req *dto.RequestGetUpdates) ([]*dto.Update, error) {
+func (c *Client) GetUpdates(req *dto.RequestGetUpdates) ([]*dto.Update, error) {
 	var res []*dto.Update
 	return res, c.Do("getUpdates", req, &res)
 }
