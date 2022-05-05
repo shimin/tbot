@@ -170,7 +170,7 @@ type Message struct {
 	Poll *Poll `json:"poll,omitempty"`
 	// Optional. Message is a venue, information about the venue.
 	// For backward compatibility, when this field is set, the location field will also be set
-	Venue Venue `json:"venue,omitempty"`
+	Venue *Venue `json:"venue,omitempty"`
 	// Optional. Message is a shared location, information about the location
 	Location *Location `json:"location,omitempty"`
 	// Optional. New members that were added to the group or supergroup and information about them (the bot itself may be one of these members)
