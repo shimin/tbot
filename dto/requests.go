@@ -2,7 +2,7 @@ package dto
 
 // RequestFile	File to send. Pass a file_id as string to send a file that exists on the Telegram servers (recommended),
 // pass an HTTP URL as a string for Telegram to get a file from the Internet, or upload a new one using multipart/form-data
-// InputFile or String
+// InputFile or string
 type RequestFile interface{}
 
 // Use this method to send invoices. On success, the sent Message is returned.
@@ -481,4 +481,45 @@ type RequestDeleteMessage struct {
 	ChatID int64 `json:"chat_id,omitempty"`
 	// Identifier of the message to delete
 	MessageID int64 `json:"message_id,omitempty"`
+}
+
+// Use this method to send a native poll. On success, the sent Message is returned.
+type RequestSendPoll struct {
+	// Unique identifier for the target chat
+	ChatID int64 `json:"chat_id,omitempty"`
+	// Poll question, 1-300 characters
+	Question string `json:"question,omitempty"`
+	// A JSON-serialized list of answer options, 2-10 strings 1-100 characters each
+	Options []string `json:"options,omitempty"`
+	// Optional. True, if the poll needs to be anonymous, defaults to True
+	IsAnonymous bool `json:"is_anonymous,omitempty"`
+	// Optional. Poll type, “quiz” or “regular”, defaults to “regular”
+	Type string `json:"type,omitempty"`
+	// Optional. True, if the poll allows multiple answers, ignored for polls in quiz mode, defaults to False
+	AllowsMultipleAnswers bool `json:"allows_multiple_answers,omitempty"`
+	// Optional. 0-based identifier of the correct answer option, required for polls in quiz mode
+	CorrectOptionID int64 `json:"correct_option_id,omitempty"`
+	// Optional. Text that is shown when a user chooses an incorrect answer or taps on the lamp icon in a quiz-style poll, 0-200 characters with at most 2 line feeds after entities parsing
+	Explanation string `json:"explanation,omitempty"`
+	// Optional. Mode for parsing entities in the explanation. See formatting options for more details.
+	ExplanationParseMode string `json:"explanation_parse_mode,omitempty"`
+	// Optional. A JSON-serialized list of special entities that appear in the poll explanation, which can be specified instead of parse_mode
+	ExplanationEntities []*MessageEntity `json:"explanation_entities,omitempty"`
+	// Optional. Amount of time in seconds the poll will be active after creation, 5-600. Can't be used together with close_date.
+	OpenPeriod int64 `json:"open_period,omitempty"`
+	// Optional. Point in time (Unix timestamp) when the poll will be automatically closed. Must be at least 5 and no more than 600 seconds in the future. Can't be used together with open_period.
+	CloseDate Unix `json:"close_date,omitempty"`
+	// Optional. Pass True, if the poll needs to be immediately closed. This can be useful for poll preview.
+	IsClosed bool `json:"is_closed,omitempty"`
+	// Optional. Sends the message silently. Users will receive a notification with no sound.
+	DisableNotification bool `json:"disable_notification,omitempty"`
+	// Optional. Protects the contents of the sent message from forwarding and saving
+	ProtectContent bool `json:"protect_content,omitempty"`
+	// Optional. If the message is a reply, ID of the original message
+	ReplyToMessageID int64 `json:"reply_to_message_id,omitempty"`
+	// Optional. Pass True, if the message should be sent even if the specified replied-to message is not found
+	AllowSendingWithoutReply bool `json:"allow_sending_without_reply,omitempty"`
+	// Optional. Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard, instructions to remove reply keyboard or to force a reply from the user.
+	// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
+	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
 }

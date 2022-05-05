@@ -109,6 +109,11 @@ func (c *Client) EditMessageCaption(req *dto.RequestEditMessageCaption) (*dto.Me
 	return &res, c.Do("editMessageCaption", req, &res)
 }
 
+func (c *Client) SendPoll(req *dto.RequestSendPoll) (*dto.Message, error) {
+	var res dto.Message
+	return &res, c.Do("sendPoll", req, &res)
+}
+
 func (c *Client) StopPoll(req *dto.RequestStopPoll) (*dto.Poll, error) {
 	var res dto.Poll
 	return &res, c.Do("stopPoll", req, &res)
