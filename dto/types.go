@@ -1,5 +1,20 @@
 package dto
 
+// File to send. Pass a file_id as string to send a file that exists on the Telegram servers (recommended),
+// pass an HTTP URL as a string for Telegram to get a file from the Internet, or upload a new one using multipart/form-data.
+// InputFile or string
+type SendFile interface{}
+
+// This object represents the content of a media message to be sent. It should be one of
+// - InputMediaAnimation
+// - InputMediaDocument
+// - InputMediaAudio
+// - InputMediaPhoto
+// - InputMediaVideo
+type InputMedia interface {
+	IsInputMedia()
+}
+
 // Unix time seconds
 type Unix int64
 
@@ -1051,17 +1066,6 @@ type ResponseParameters struct {
 	RetryAfter int64 `json:"retry_after,omitempty"`
 }
 
-// This object represents the content of a media message to be sent. It should be one of
-// - InputMediaAnimation
-// - InputMediaDocument
-// - InputMediaAudio
-// - InputMediaPhoto
-// - InputMediaVideo
-type InputMedia interface{}
-
-// InputFile or string
-type ImputMediaThumb interface{}
-
 // Represents a photo to be sent.
 type InputMediaPhoto struct {
 	// Type of the result, must be photo
@@ -1076,6 +1080,8 @@ type InputMediaPhoto struct {
 	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
 }
 
+func (InputMediaPhoto) IsInputMedia() {}
+
 // Represents a video to be sent.
 type InputMediaVideo struct {
 	// Type of the result, must be video
@@ -1083,7 +1089,7 @@ type InputMediaVideo struct {
 	// File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More info on Sending Files »
 	Media string `json:"media,omitempty"`
 	// Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More info on Sending Files »
-	Thumb ImputMediaThumb `json:"thumb,omitempty"`
+	Thumb SendFile `json:"thumb,omitempty"`
 	// Optional. Caption of the video to be sent, 0-1024 characters after entities parsing
 	Caption string `json:"caption,omitempty"`
 	// Optional. Mode for parsing entities in the video caption. See formatting options for more details.
@@ -1100,6 +1106,8 @@ type InputMediaVideo struct {
 	SupportsStreaming bool `json:"supports_streaming,omitempty"`
 }
 
+func (InputMediaVideo) IsInputMedia() {}
+
 // Represents an animation file (GIF or H.264/MPEG-4 AVC video without sound) to be sent.
 type InputMediaAnimation struct {
 	// Type of the result, must be animation
@@ -1111,7 +1119,7 @@ type InputMediaAnimation struct {
 	// Ignored if the file is not uploaded using multipart/form-data.
 	// Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail
 	// was uploaded using multipart/form-data under <file_attach_name>. More info on Sending Files »
-	Thumb ImputMediaThumb `json:"thumb,omitempty"`
+	Thumb SendFile `json:"thumb,omitempty"`
 	// Optional. Caption of the animation to be sent, 0-1024 characters after entities parsing
 	Caption string `json:"caption,omitempty"`
 	// Optional. Mode for parsing entities in the animation caption. See formatting options for more details.
@@ -1126,6 +1134,8 @@ type InputMediaAnimation struct {
 	Duration int64 `json:"duration,omitempty"`
 }
 
+func (InputMediaAnimation) IsInputMedia() {}
+
 // Represents an audio file to be treated as music to be sent.
 type InputMediaAudio struct {
 	// Type of the result, must be audio
@@ -1137,7 +1147,7 @@ type InputMediaAudio struct {
 	// Ignored if the file is not uploaded using multipart/form-data.
 	// Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail
 	// was uploaded using multipart/form-data under <file_attach_name>. More info on Sending Files »
-	Thumb ImputMediaThumb `json:"thumb,omitempty"`
+	Thumb SendFile `json:"thumb,omitempty"`
 	// Optional. Caption of the audio to be sent, 0-1024 characters after entities parsing
 	Caption string `json:"caption,omitempty"`
 	// Optional. Mode for parsing entities in the audio caption. See formatting options for more details.
@@ -1152,6 +1162,8 @@ type InputMediaAudio struct {
 	Title string `json:"title,omitempty"`
 }
 
+func (InputMediaAudio) IsInputMedia() {}
+
 // Represents a general file to be sent.
 type InputMediaDocument struct {
 	// Type of the result, must be document
@@ -1163,7 +1175,7 @@ type InputMediaDocument struct {
 	// Ignored if the file is not uploaded using multipart/form-data.
 	// Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail
 	// was uploaded using multipart/form-data under <file_attach_name>. More info on Sending Files »
-	Thumb ImputMediaThumb `json:"thumb,omitempty"`
+	Thumb SendFile `json:"thumb,omitempty"`
 	// Optional. Caption of the document to be sent, 0-1024 characters after entities parsing
 	Caption string `json:"caption,omitempty"`
 	// Optional. Mode for parsing entities in the document caption. See formatting options for more details.
@@ -1173,6 +1185,8 @@ type InputMediaDocument struct {
 	// Optional. Disables automatic server-side content type detection for files uploaded using multipart/form-data. Always True, if the document is sent as part of an album.
 	DisableContentTypeDetection bool `json:"disable_content_type_detection,omitempty"`
 }
+
+func (InputMediaDocument) IsInputMedia() {}
 
 // ========================================================================
 

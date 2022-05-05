@@ -6,11 +6,6 @@ import (
 	"strconv"
 )
 
-// RequestFile	File to send. Pass a file_id as string to send a file that exists on the Telegram servers (recommended),
-// pass an HTTP URL as a string for Telegram to get a file from the Internet, or upload a new one using multipart/form-data
-// InputFile or string
-type RequestFile interface{}
-
 // Use this method to send invoices. On success, the sent Message is returned.
 type RequestSendInvoice struct {
 	// Unique identifier for the target chat
@@ -114,7 +109,7 @@ type RequestSendPhoto struct {
 	// Unique identifier for the target chat
 	ChatID int64 `json:"chat_id,omitempty"`
 	// Photo to send. Pass a file_id as string to send a photo that exists on the Telegram servers (recommended), pass an HTTP URL as a string for Telegram to get a photo from the Internet, or upload a new photo using multipart/form-data. The photo must be at most 10 MB in size. The photo's width and height must not exceed 10000 in total. Width and height ratio must be at most 20. More info on Sending Files »
-	Photo RequestFile `json:"photo,omitempty"`
+	Photo SendFile `json:"photo,omitempty"`
 	// Optional. Photo caption (may also be used when resending photos by file_id), 0-1024 characters after entities parsing
 	Caption string `json:"caption,omitempty"`
 	// Optional. Mode for parsing entities in the photo caption. See formatting options for more details.
@@ -143,7 +138,7 @@ type RequestSendAudio struct {
 	// Unique identifier for the target chat
 	ChatID int64 `json:"chat_id,omitempty"`
 	// Audio file to send. Pass a file_id as string to send an audio file that exists on the Telegram servers (recommended), pass an HTTP URL as a string for Telegram to get an audio file from the Internet, or upload a new one using multipart/form-data. More info on Sending Files »
-	Audio RequestFile `json:"audio,omitempty"`
+	Audio SendFile `json:"audio,omitempty"`
 	// Optional. Audio caption, 0-1024 characters after entities parsing
 	Caption string `json:"caption,omitempty"`
 	// Optional. Mode for parsing entities in the audio caption. See formatting options for more details.
@@ -157,7 +152,7 @@ type RequestSendAudio struct {
 	// Optional. Track name
 	Title string `json:"title,omitempty"`
 	// Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More info on Sending Files »
-	Thumb RequestFile `json:"thumb,omitempty"`
+	Thumb SendFile `json:"thumb,omitempty"`
 	// Optional. Sends the message silently. Users will receive a notification with no sound.
 	DisableNotification bool `json:"disable_notification,omitempty"`
 	// Optional. Protects the contents of the sent message from forwarding and saving
@@ -178,9 +173,9 @@ type RequestSendDocument struct {
 	// Unique identifier for the target chat
 	ChatID int64 `json:"chat_id,omitempty"`
 	// File to send. Pass a file_id as string to send a file that exists on the Telegram servers (recommended), pass an HTTP URL as a string for Telegram to get a file from the Internet, or upload a new one using multipart/form-data. More info on Sending Files »
-	Document RequestFile `json:"document,omitempty"`
+	Document SendFile `json:"document,omitempty"`
 	// Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More info on Sending Files »
-	Thumb RequestFile `json:"thumb,omitempty"`
+	Thumb SendFile `json:"thumb,omitempty"`
 	// Optional. Document caption (may also be used when resending documents by file_id), 0-1024 characters after entities parsing
 	Caption string `json:"caption,omitempty"`
 	// Optional. Mode for parsing entities in the document caption. See formatting options for more details.
@@ -256,7 +251,7 @@ type RequestSendVideo struct {
 	// Unique identifier for the target chat
 	ChatID int64 `json:"chat_id,omitempty"`
 	// Video to send. Pass a file_id as string to send a video that exists on the Telegram servers (recommended), pass an HTTP URL as a string for Telegram to get a video from the Internet, or upload a new video using multipart/form-data. More info on Sending Files »
-	Video RequestFile `json:"video,omitempty"`
+	Video SendFile `json:"video,omitempty"`
 	// Optional. Duration of sent video in seconds
 	Duration int64 `json:"duration,omitempty"`
 	// Optional. Video width
@@ -264,7 +259,7 @@ type RequestSendVideo struct {
 	// Optional. Video height
 	Height int `json:"height,omitempty"`
 	// Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More info on Sending Files »
-	Thumb RequestFile `json:"thumb,omitempty"`
+	Thumb SendFile `json:"thumb,omitempty"`
 	// Optional. Video caption (may also be used when resending videos by file_id), 0-1024 characters after entities parsing
 	Caption string `json:"caption,omitempty"`
 	// Optional. Mode for parsing entities in the video caption. See formatting options for more details.
@@ -295,7 +290,7 @@ type RequestSendMediaGroup struct {
 	ChatID int64 `json:"chat_id,omitempty"`
 	// A JSON-serialized array describing messages to be sent, must include 2-10 items
 	// array of InputMediaAudio, InputMediaDocument, InputMediaPhoto and InputMediaVideo
-	Media interface{} `json:"media,omitempty"`
+	Media []InputMedia `json:"media,omitempty"`
 	// Optional. Sends messages silently. Users will receive a notification with no sound.
 	DisableNotification bool `json:"disable_notification,omitempty"`
 	// Optional. Protects the contents of the sent messages from forwarding and saving
