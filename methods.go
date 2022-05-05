@@ -25,21 +25,25 @@ func (c *Client) ForwardMessage(req *dto.RequestForwardMessage) (*dto.Message, e
 }
 
 func (c *Client) SendPhoto(req *dto.RequestSendPhoto) (*dto.Message, error) {
+	// may be with files
 	var res dto.Message
 	return &res, c.Do("sendPhoto", req, &res)
 }
 
 func (c *Client) SendAudio(req *dto.RequestSendAudio) (*dto.Message, error) {
+	// may be with files
 	var res dto.Message
 	return &res, c.Do("sendAudio", req, &res)
 }
 
 func (c *Client) SendDocument(req *dto.RequestSendDocument) (*dto.Message, error) {
+	// may be with files
 	var res dto.Message
 	return &res, c.Do("sendDocument", req, &res)
 }
 
 func (c *Client) SendVideo(req *dto.RequestSendVideo) (*dto.Message, error) {
+	// may be with files
 	var res dto.Message
 	return &res, c.Do("sendVideo", req, &res)
 }

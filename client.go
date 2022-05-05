@@ -4,8 +4,9 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"io"
 	"io/ioutil"
+	"net/http"
+	"strconv"
 )
 
 type Client struct {
@@ -20,23 +21,50 @@ func Connect(conf Config) (*Client, error) {
 	return b, nil
 }
 
-func (c *Client) Do(method string, src, dst interface{}) error {
+type fileRequest interface {
+	IsMultipart() bool
+	MultipartForm() (*bytes.Buffer, error)
+}
+
+func (c *Client) Do(method string, src, dst interface{}) (err error) {
 	url := fmt.Sprintf("%s/bot%s/%s", c.conf.EndPoint, c.conf.AccessToken, method)
 
-	var body io.Reader
-	if src != nil {
-		data, err := json.Marshal(src)
+	var body *bytes.Buffer
+
+	fileSrc, ok := src.(fileRequest)
+	isMultipart := ok && fileSrc.IsMultipart()
+	if isMultipart {
+		body, err = fileSrc.MultipartForm()
 		if err != nil {
 			return err
 		}
-		body = bytes.NewReader(data)
+	} else if src != nil {
+		body = &bytes.Buffer{}
+		if err := json.NewEncoder(body).Encode(src); err != nil {
+			return err
+		}
 	}
 
-	res, err := c.conf.Client.Post(url, "application/json", body)
+	ctype := "application/json"
+	if isMultipart {
+		ctype = "multipart/form-data"
+	}
+
+	req, err := http.NewRequest(http.MethodPost, url, body)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", ctype)
+	req.Header.Set("Content-Length", strconv.Itoa(body.Len()))
+
+	res, err := c.conf.Client.Do(req)
 	if err != nil {
 		return err
 	}
 	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return fmt.Errorf("status: %d", res.StatusCode)
+	}
 
 	data, err := ioutil.ReadAll(res.Body)
 	if err != nil {

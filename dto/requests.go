@@ -1,5 +1,11 @@
 package dto
 
+import (
+	"bytes"
+	"mime/multipart"
+	"strconv"
+)
+
 // RequestFile	File to send. Pass a file_id as string to send a file that exists on the Telegram servers (recommended),
 // pass an HTTP URL as a string for Telegram to get a file from the Internet, or upload a new one using multipart/form-data
 // InputFile or string
@@ -195,6 +201,53 @@ type RequestSendDocument struct {
 	// instructions to remove reply keyboard or to force a reply from the user.
 	// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
 	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
+}
+
+func (r *RequestSendDocument) IsMultipart() bool {
+	if _, ok := r.Document.([]byte); ok {
+		return true
+	}
+	if _, ok := r.Thumb.([]byte); ok {
+		return true
+	}
+	return false
+}
+
+func (r *RequestSendDocument) MultipartForm() (*bytes.Buffer, error) {
+	var buf bytes.Buffer
+	writer := multipart.NewWriter(&buf)
+
+	if err := writer.WriteField("chat_id", strconv.FormatInt(r.ChatID, 10)); err != nil {
+		return nil, err
+	}
+	if err := writer.WriteField("caption", r.Caption); err != nil {
+		return nil, err
+	}
+
+	if data, ok := r.Document.([]byte); ok {
+		part, err := writer.CreateFormFile("document", "document.json")
+		if err != nil {
+			return nil, err
+		}
+		if _, err = part.Write(data); err != nil {
+			return nil, err
+		}
+	}
+	if data, ok := r.Thumb.([]byte); ok {
+		part, err := writer.CreateFormFile("thumb", "thumb")
+		if err != nil {
+			return nil, err
+		}
+		if _, err = part.Write(data); err != nil {
+			return nil, err
+		}
+	}
+
+	if err := writer.Close(); err != nil {
+		return nil, err
+	}
+
+	return &buf, nil
 }
 
 // Use this method to send video files, Telegram clients support mp4 videos (other formats may be sent as Document).
