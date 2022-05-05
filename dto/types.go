@@ -1,16 +1,5 @@
 package dto
 
-type jsonBytesField []byte
-
-func (r *jsonBytesField) UnmarshalJSON(b []byte) error {
-	*r = b
-	return nil
-}
-
-func (r jsonBytesField) MarshalJSON() ([]byte, error) {
-	return r, nil
-}
-
 // Unix time seconds
 type Unix int64
 
@@ -893,6 +882,16 @@ type ChatAdministratorRights struct {
 	CanPinMessages bool `json:"can_pin_messages,omitempty"`
 }
 
+type ChatMemberStatus string
+
+const (
+	ChatMemberOwner      ChatMemberStatus = "creator"
+	ChatMemberAdmin      ChatMemberStatus = "administrator"
+	ChatMemberMember     ChatMemberStatus = "member"
+	ChatMemberRestricted ChatMemberStatus = "restricted"
+	ChatMemberLeft       ChatMemberStatus = "left"
+)
+
 // This object contains information about one member of a chat. Currently, the following 6 types of chat members are supported:
 // - ChatMemberOwner
 // - ChatMemberAdministrator
@@ -900,30 +899,38 @@ type ChatAdministratorRights struct {
 // - ChatMemberRestricted
 // - ChatMemberLeft
 // - ChatMemberBanned
-type ChatMember = jsonBytesField
+type ChatMember struct {
+	// member / left
 
-// Represents a chat member that owns the chat and has all administrator privileges
-type ChatMemberOwner struct {
-	// The member's status in the chat, always “creator”
-	Status string `json:"status,omitempty"`
+	// The member's status in the chat
+	Status ChatMemberStatus `json:"status,omitempty"`
 	// Information about the user
 	User *User `json:"user,omitempty"`
-	// True, if the user's presence in the chat is hidden
-	IsAnonymous bool `json:"is_anonymous,omitempty"`
-	// Optional. Custom title for this user
-	CustomTitle string `json:"custom_title,omitempty"`
-}
 
-// Represents a chat member that has some additional privileges
-type ChatMemberAdministrator struct {
-	// The member's status in the chat, always “administrator”
-	Status string `json:"status,omitempty"`
-	// Information about the user
-	User *User `json:"user,omitempty"`
+	// restricted / banned
+
+	// Date when restrictions will be lifted for this user; unix time. If 0, then the user is restricted/banned forever
+	UntilDate *Unix `json:"until_date,omitempty"`
+
+	// restricted
+
+	// True, if the user is a member of the chat at the moment of the request
+	IsMember bool `json:"is_member,omitempty"`
+	// True, if the user is allowed to send text messages, contacts, locations and venues
+	CanSendMessages bool `json:"can_send_messages,omitempty"`
+	// True, if the user is allowed to send audios, documents, photos, videos, video notes and voice notes
+	CanSendMediaMessages bool `json:"can_send_media_messages,omitempty"`
+	// True, if the user is allowed to send polls
+	CanSendPolls bool `json:"can_send_polls,omitempty"`
+	// True, if the user is allowed to send animations, games, stickers and use inline bots
+	CanSendOtherMessages bool `json:"can_send_other_messages,omitempty"`
+	// True, if the user is allowed to add web page previews to their messages
+	CanAddWebPagePreviews bool `json:"can_add_web_page_previews,omitempty"`
+
+	// admin
+
 	// True, if the bot is allowed to edit administrator privileges of that user
 	CanBeEdited bool `json:"can_be_edited,omitempty"`
-	// True, if the user's presence in the chat is hidden
-	IsAnonymous bool `json:"is_anonymous,omitempty"`
 	// True, if the administrator can access the chat event log, chat statistics, message statistics in channels, see channel members, see anonymous administrators in supergroups and ignore slow mode. Implied by any other administrator privilege
 	CanManageChat bool `json:"can_manage_chat,omitempty"`
 	// True, if the administrator can delete messages of other users
@@ -944,62 +951,13 @@ type ChatMemberAdministrator struct {
 	CanEditMessages bool `json:"can_edit_messages,omitempty"`
 	// Optional. True, if the user is allowed to pin messages; groups and supergroups only
 	CanPinMessages bool `json:"can_pin_messages,omitempty"`
+
+	// owner
+
+	// True, if the user's presence in the chat is hidden
+	IsAnonymous bool `json:"is_anonymous,omitempty"`
 	// Optional. Custom title for this user
 	CustomTitle string `json:"custom_title,omitempty"`
-}
-
-// Represents a chat member that has no additional privileges or restrictions
-type ChatMemberMember struct {
-	// The member's status in the chat, always “member”
-	Status string `json:"status,omitempty"`
-	// Information about the user
-	User *User `json:"user,omitempty"`
-}
-
-// Represents a chat member that is under certain restrictions in the chat. Supergroups only
-type ChatMemberRestricted struct {
-	// The member's status in the chat, always “restricted”
-	Status string `json:"status,omitempty"`
-	// Information about the user
-	User *User `json:"user,omitempty"`
-	// True, if the user is a member of the chat at the moment of the request
-	IsMember bool `json:"is_member,omitempty"`
-	// True, if the user is allowed to change the chat title, photo and other settings
-	CanChangeInfo bool `json:"can_change_info,omitempty"`
-	// True, if the user is allowed to invite new users to the chat
-	CanInviteUsers bool `json:"can_invite_users,omitempty"`
-	// True, if the user is allowed to pin messages
-	CanPinMessages bool `json:"can_pin_messages,omitempty"`
-	// True, if the user is allowed to send text messages, contacts, locations and venues
-	CanSendMessages bool `json:"can_send_messages,omitempty"`
-	// True, if the user is allowed to send audios, documents, photos, videos, video notes and voice notes
-	CanSendMediaMessages bool `json:"can_send_media_messages,omitempty"`
-	// True, if the user is allowed to send polls
-	CanSendPolls bool `json:"can_send_polls,omitempty"`
-	// True, if the user is allowed to send animations, games, stickers and use inline bots
-	CanSendOtherMessages bool `json:"can_send_other_messages,omitempty"`
-	// True, if the user is allowed to add web page previews to their messages
-	CanAddWebPagePreviews bool `json:"can_add_web_page_previews,omitempty"`
-	// Date when restrictions will be lifted for this user; unix time. If 0, then the user is restricted forever
-	UntilDate Unix `json:"until_date,omitempty"`
-}
-
-// Represents a chat member that isn't currently a member of the chat, but may join it themselves
-type ChatMemberLeft struct {
-	// The member's status in the chat, always “left”
-	Status string `json:"status,omitempty"`
-	// Information about the user
-	User *User `json:"user,omitempty"`
-}
-
-// Represents a chat member that was banned in the chat and can't return to the chat or view chat messages.
-type ChatMemberBanned struct {
-	// The member's status in the chat, always “kicked”
-	Status string `json:"status,omitempty"`
-	// Information about the user
-	User *User `json:"user,omitempty"`
-	// Date when restrictions will be lifted for this user; unix time. If 0, then the user is banned forever
-	UntilDate Unix `json:"until_date,omitempty"`
 }
 
 // This object represents changes in the status of a chat member
@@ -1011,9 +969,9 @@ type ChatMemberUpdated struct {
 	// Date the change was done in Unix time
 	Date Unix `json:"date,omitempty"`
 	// Previous information about the chat member
-	OldChatMember ChatMember `json:"old_chat_member,omitempty"`
+	OldChatMember *ChatMember `json:"old_chat_member,omitempty"`
 	// New information about the chat member
-	NewChatMember ChatMember `json:"new_chat_member,omitempty"`
+	NewChatMember *ChatMember `json:"new_chat_member,omitempty"`
 	// Optional. Chat invite link, which was used by the user to join the chat; for joining by invite link events only.
 	InviteLink *ChatInviteLink `json:"invite_link,omitempty"`
 }
