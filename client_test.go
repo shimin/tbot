@@ -14,7 +14,7 @@ func TestTBot(t *testing.T) {
 	})
 	assert.NoError(t, err)
 
-	var offset int64 = 497141773
+	var offset int64 = 497141779
 	for {
 		updates, err := client.GetUpdates(&dto.RequestGetUpdates{
 			Offset:  offset + 1,
@@ -37,10 +37,11 @@ func TestTBot(t *testing.T) {
 			case "board":
 				_, err = client.SendMessage(&dto.RequestSendMessage{
 					ChatID: u.Message.Chat.ID,
+					Text:   "Держи keyboard",
 					ReplyMarkup: dto.ReplyKeyboardMarkup{
-						Keyboard: [][]*dto.KeyboardButton{
+						Keyboard: [][]dto.KeyboardButton{
 							{
-								&dto.KeyboardButton{
+								dto.KeyboardButton{
 									Text: "enter to google base",
 									WebApp: &dto.WebAppInfo{
 										URL: "https://google.com",
@@ -56,9 +57,9 @@ func TestTBot(t *testing.T) {
 					ChatID: u.Message.Chat.ID,
 					Text:   "Держи кнопка-меню",
 					ReplyMarkup: dto.InlineKeyboardMarkup{
-						InlineKeyboard: [][]*dto.InlineKeyboardButton{
+						InlineKeyboard: [][]dto.InlineKeyboardButton{
 							{
-								&dto.InlineKeyboardButton{
+								dto.InlineKeyboardButton{
 									Text: "enter to google app",
 									WebApp: &dto.WebAppInfo{
 										URL: "https://www.google.am/search?q=kek&source=lnms&tbm=isch",
@@ -76,7 +77,7 @@ func TestTBot(t *testing.T) {
 				assert.NoError(t, err)
 				_, err = client.SendMessage(&dto.RequestSendMessage{
 					ChatID: u.Message.Chat.ID,
-					Text:   "Держи keyboard",
+					Text:   "off",
 					ReplyMarkup: dto.ReplyKeyboardRemove{
 						RemoveKeyboard: true,
 					},

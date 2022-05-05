@@ -11,6 +11,11 @@ func (r jsonBytesField) MarshalJSON() ([]byte, error) {
 	return r, nil
 }
 
+// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
+type AnyMarkup interface {
+	IsMarkup()
+}
+
 // Unix time seconds
 type Unix int64
 
@@ -635,7 +640,7 @@ type WebAppInfo struct {
 // This object represents a custom keyboard with reply options (see Introduction to bots for details and examples)
 type ReplyKeyboardMarkup struct {
 	// Array of button rows, each represented by an Array of KeyboardButton objects
-	Keyboard [][]*KeyboardButton `json:"keyboard,omitempty"`
+	Keyboard [][]KeyboardButton `json:"keyboard,omitempty"`
 	// Optional. Requests clients to resize the keyboard vertically for optimal fit (e.g., make the keyboard smaller if there are just two rows of buttons).
 	// Defaults to false, in which case the custom keyboard is always of the same height as the app's standard keyboard.
 	ResizeKeyboard bool `json:"resize_keyboard,omitempty"`
@@ -654,6 +659,8 @@ type ReplyKeyboardMarkup struct {
 	// Other users in the group don't see the keyboard.
 	Selective bool `json:"selective,omitempty"`
 }
+
+func (ReplyKeyboardMarkup) IsMarkup() {}
 
 // This object represents one button of the reply keyboard.
 // For simple text buttons string can be used instead of this object to specify text of the button.
@@ -697,11 +704,33 @@ type ReplyKeyboardRemove struct {
 	Selective bool `json:"selective,omitempty"`
 }
 
+func (ReplyKeyboardRemove) IsMarkup() {}
+
+// Upon receiving a message with this object, Telegram clients will display a reply interface to the user
+// (act as if the user has selected the bot's message and tapped 'Reply').
+// This can be extremely useful if you want to create user-friendly step-by-step interfaces without having to sacrifice privacy mode.
+type ForceReply struct {
+	// Must be true
+	// Shows reply interface to the user, as if they manually selected the bot's message and tapped 'Reply'
+	ForceReply bool `json:"force_reply"`
+	// Optional. The placeholder to be shown in the input field when the reply is active; 1-64 characters
+	InputFieldPlaceholder string `json:"input_field_placeholder,omitempty"`
+	// Optional. Use this parameter if you want to force reply from specific users only.
+	// Targets:
+	// 1) users that are @mentioned in the text of the Message object;
+	// 2) if the bot's message is a reply (has reply_to_message_id), sender of the original message.
+	Selective bool `json:"selective,omitempty"`
+}
+
+func (ForceReply) IsMarkup() {}
+
 // This object represents an inline keyboard that appears right next to the message it belongs to
 type InlineKeyboardMarkup struct {
 	// Array of button rows, each represented by an Array of InlineKeyboardButton objects
-	InlineKeyboard [][]*InlineKeyboardButton `json:"inline_keyboard"`
+	InlineKeyboard [][]InlineKeyboardButton `json:"inline_keyboard"`
 }
+
+func (InlineKeyboardMarkup) IsMarkup() {}
 
 // This object represents one button of an inline keyboard. You must use exactly one of the optional fields
 type InlineKeyboardButton struct {
@@ -786,7 +815,7 @@ type LoginUrl struct {
 // is needed (e.g., without specifying any of the optional parameters).
 type CallbackQuery struct {
 	// Unique identifier for this query
-	Id string `json:"id,omitempty"`
+	ID string `json:"id,omitempty"`
 	// Sender
 	From *User `json:"from,omitempty"`
 	// Optional. Message with the callback button that originated the query.
@@ -800,22 +829,6 @@ type CallbackQuery struct {
 	Data string `json:"data,omitempty"`
 	// Optional. Short name of a Game to be returned, serves as the unique identifier for the game
 	GameShortName string `json:"game_short_name,omitempty"`
-}
-
-// Upon receiving a message with this object, Telegram clients will display a reply interface to the user
-// (act as if the user has selected the bot's message and tapped 'Reply').
-// This can be extremely useful if you want to create user-friendly step-by-step interfaces without having to sacrifice privacy mode.
-type ForceReply struct {
-	// Must be true
-	// Shows reply interface to the user, as if they manually selected the bot's message and tapped 'Reply'
-	ForceReply bool `json:"force_reply,omitempty"`
-	// Optional. The placeholder to be shown in the input field when the reply is active; 1-64 characters
-	InputFieldPlaceholder string `json:"input_field_placeholder,omitempty"`
-	// Optional. Use this parameter if you want to force reply from specific users only.
-	// Targets:
-	// 1) users that are @mentioned in the text of the Message object;
-	// 2) if the bot's message is a reply (has reply_to_message_id), sender of the original message.
-	Selective bool `json:"selective,omitempty"`
 }
 
 // This object represents a chat photo

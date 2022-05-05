@@ -92,7 +92,7 @@ type RequestSendMessage struct {
 	// Optional. Additional interface options.
 	// A JSON-serialized object for an inline keyboard, custom reply keyboard, instructions to remove reply keyboard or to force a reply from the user.
 	// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
-	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
+	ReplyMarkup AnyMarkup `json:"reply_markup,omitempty"`
 }
 
 // Use this method to forward messages of any kind. Service messages can't be forwarded. On success, the sent Message is returned.
@@ -132,7 +132,7 @@ type RequestSendPhoto struct {
 	// Optional. Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard,
 	// instructions to remove reply keyboard or to force a reply from the user.
 	// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
-	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
+	ReplyMarkup AnyMarkup `json:"reply_markup,omitempty"`
 }
 
 // Use this method to send audio files, if you want Telegram clients to display them in the music player.
@@ -169,7 +169,7 @@ type RequestSendAudio struct {
 	// Optional. Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard,
 	// instructions to remove reply keyboard or to force a reply from the user.
 	// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
-	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
+	ReplyMarkup AnyMarkup `json:"reply_markup,omitempty"`
 }
 
 // Use this method to send general files. On success, the sent Message is returned.
@@ -200,7 +200,7 @@ type RequestSendDocument struct {
 	// Optional. Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard,
 	// instructions to remove reply keyboard or to force a reply from the user.
 	// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
-	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
+	ReplyMarkup AnyMarkup `json:"reply_markup,omitempty"`
 }
 
 func (r *RequestSendDocument) IsMultipart() bool {
@@ -284,7 +284,7 @@ type RequestSendVideo struct {
 	// Optional. Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard,
 	// instructions to remove reply keyboard or to force a reply from the user.
 	// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
-	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
+	ReplyMarkup AnyMarkup `json:"reply_markup,omitempty"`
 }
 
 // Use this method to send a group of photos, videos, documents or audios as an album.
@@ -333,7 +333,7 @@ type RequestSendLocation struct {
 	// Optional. Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard,
 	// instructions to remove reply keyboard or to force a reply from the user.
 	// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
-	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
+	ReplyMarkup AnyMarkup `json:"reply_markup,omitempty"`
 }
 
 // Use this method to edit live location messages. A location can be edited until its live_period expires
@@ -404,7 +404,7 @@ type RequestSendVenue struct {
 	// Optional. Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard,
 	// instructions to remove reply keyboard or to force a reply from the user.
 	// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
-	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
+	ReplyMarkup AnyMarkup `json:"reply_markup,omitempty"`
 }
 
 // Use this method when you need to tell the user that something is happening on the bot's side.
@@ -574,7 +574,7 @@ type RequestSendPoll struct {
 	AllowSendingWithoutReply bool `json:"allow_sending_without_reply,omitempty"`
 	// Optional. Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard, instructions to remove reply keyboard or to force a reply from the user.
 	// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
-	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
+	ReplyMarkup AnyMarkup `json:"reply_markup,omitempty"`
 }
 
 // Use this method to receive incoming updates using long polling (wiki). An Array of Update objects is returned.
