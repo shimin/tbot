@@ -1,9 +1,5 @@
 package dto
 
-type Request interface {
-	Method() string
-}
-
 // RequestFile	File to send. Pass a file_id as string to send a file that exists on the Telegram servers (recommended),
 // pass an HTTP URL as a string for Telegram to get a file from the Internet, or upload a new one using multipart/form-data
 // InputFile or String
@@ -67,8 +63,6 @@ type RequestSendInvoice struct {
 	ReplyMarkup *InlineKeyboardMarkup `json:"reply_markup,omitempty"`
 }
 
-func (RequestSendInvoice) Method() string { return "sendInvoice" }
-
 // Use this method to send text messages. On success, the sent Message is returned
 type RequetSendMessage struct {
 	// Unique identifier for the target chat
@@ -95,8 +89,6 @@ type RequetSendMessage struct {
 	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
 }
 
-func (RequetSendMessage) Method() string { return "sendMessage" }
-
 // Use this method to forward messages of any kind. Service messages can't be forwarded. On success, the sent Message is returned.
 type RequestForwardMessage struct {
 	// Unique identifier for the target chat
@@ -110,8 +102,6 @@ type RequestForwardMessage struct {
 	// Optional. Protects the contents of the forwarded message from forwarding and saving
 	ProtectContent bool `json:"protect_content,omitempty"`
 }
-
-func (RequestForwardMessage) Method() string { return "forwardMessage" }
 
 // Use this method to send photos. On success, the sent Message is returned.
 type RequestSendPhoto struct {
@@ -138,8 +128,6 @@ type RequestSendPhoto struct {
 	// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
 	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
 }
-
-func (RequestSendPhoto) Method() string { return "sendPhoto" }
 
 // Use this method to send audio files, if you want Telegram clients to display them in the music player.
 // Your audio must be in the .MP3 or .M4A format. On success, the sent Message is returned.
@@ -178,8 +166,6 @@ type RequestSendAudio struct {
 	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
 }
 
-func (RequestSendAudio) Method() string { return "sendAudio" }
-
 // Use this method to send general files. On success, the sent Message is returned.
 // Bots can currently send files of any type of up to 50 MB in size, this limit may be changed in the future.
 type RequestSendDocument struct {
@@ -210,8 +196,6 @@ type RequestSendDocument struct {
 	// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
 	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
 }
-
-func (RequestSendDocument) Method() string { return "sendDocument" }
 
 // Use this method to send video files, Telegram clients support mp4 videos (other formats may be sent as Document).
 // On success, the sent Message is returned. Bots can currently send video files of up to 50 MB in size, this limit may be changed in the future.
@@ -250,8 +234,6 @@ type RequestSendVideo struct {
 	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
 }
 
-func (RequestSendVideo) Method() string { return "sendVideo" }
-
 // Use this method to send a group of photos, videos, documents or audios as an album.
 // Documents and audio files can be only grouped in an album with messages of the same type.
 // On success, an array of Messages that were sent is returned.
@@ -270,8 +252,6 @@ type RequestSendMediaGroup struct {
 	// Optional. Pass True, if the message should be sent even if the specified replied-to message is not found
 	AllowSendingWithoutReply bool `json:"allow_sending_without_reply,omitempty"`
 }
-
-func (RequestSendMediaGroup) Method() string { return "sendMediaGroup" }
 
 // Use this method to send point on the map. On success, the sent Message is returned.
 type RequestSendLocation struct {
@@ -303,8 +283,6 @@ type RequestSendLocation struct {
 	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
 }
 
-func (RequestSendLocation) Method() string { return "sendLocation" }
-
 // Use this method to edit live location messages. A location can be edited until its live_period expires
 // or editing is explicitlydisabled by a call to stopMessageLiveLocation.
 // On success, if the edited message is not an inline message, the edited Message is returned, otherwise True is returned.
@@ -329,8 +307,6 @@ type RequestEditMessageLiveLocation struct {
 	ReplyMarkup *InlineKeyboardMarkup `json:"reply_markup,omitempty"`
 }
 
-func (RequestEditMessageLiveLocation) Method() string { return "editMessageLiveLocation" }
-
 // Use this method to stop updating a live location message before live_period expires.
 // On success, if the message is not an inline message, the edited Message is returned, otherwise True is returned.
 type RequestStopMessageLiveLocation struct {
@@ -343,8 +319,6 @@ type RequestStopMessageLiveLocation struct {
 	// Optional. A JSON-serialized object for a new inline keyboard.
 	ReplyMarkup *InlineKeyboardMarkup `json:"reply_markup,omitempty"`
 }
-
-func (RequestStopMessageLiveLocation) Method() string { return "stopMessageLiveLocation" }
 
 // Use this method to send information about a venue. On success, the sent Message is returned.
 type RequestSendVenue struct {
@@ -380,8 +354,6 @@ type RequestSendVenue struct {
 	ReplyMarkup interface{} `json:"reply_markup,omitempty"`
 }
 
-func (RequestSendVenue) Method() string { return "sendVenue" }
-
 // Use this method when you need to tell the user that something is happening on the bot's side.
 // The status is set for 5 seconds or less (when a message arrives from your bot, Telegram clients clear its typing status). Returns True on success.
 type RequestSendChatAction struct {
@@ -393,8 +365,6 @@ type RequestSendChatAction struct {
 	Action string `json:"action"`
 }
 
-func (RequestSendChatAction) Method() string { return "sendChatAction" }
-
 // Use this method to get basic info about a file and prepare it for downloading.
 // For the moment, bots can download files of up to 20MB in size. On success, a File object is returned.
 // The file can then be downloaded via the link https://api.telegram.org/file/bot<token>/<file_path>, where <file_path> is taken from the response.
@@ -403,8 +373,6 @@ type RequestGetFile struct {
 	// File identifier to get info about
 	FileID string `json:"file_id"`
 }
-
-func (RequestGetFile) Method() string { return "getFile" }
 
 // Use this method to add a message to the list of pinned messages in a chat.
 // If the chat is not a private chat, the bot must be an administrator in the chat for this to work and must
@@ -418,8 +386,6 @@ type RequestPinChatMessage struct {
 	DisableNotification bool `json:"disable_notification,omitempty"`
 }
 
-func (RequestPinChatMessage) Method() string { return "pinChatMessage" }
-
 // Use this method to remove a message from the list of pinned messages in a chat.
 // If the chat is not a private chat, the bot must be an administrator in the chat for this to work and must
 // have the 'can_pin_messages' administrator right in a supergroup or 'can_edit_messages' administrator right in a channel. Returns True on success.
@@ -430,8 +396,6 @@ type RequestUnpinChatMessage struct {
 	MessageID int64 `json:"message_id,omitempty"`
 }
 
-func (RequestUnpinChatMessage) Method() string { return "unpinChatMessage" }
-
 // Use this method to clear the list of pinned messages in a chat. If the chat is not a private chat, the bot must
 // be an administrator in the chat for this to work and must have the 'can_pin_messages' administrator right in a supergroup
 // or 'can_edit_messages' administrator right in a channel. Returns True on success.
@@ -440,15 +404,11 @@ type RequestUnpinAllChatMessages struct {
 	ChatID int64 `json:"chat_id,omitempty"`
 }
 
-func (RequestUnpinAllChatMessages) Method() string { return "unpinAllChatMessages" }
-
 // Use this method for your bot to leave a group, supergroup or channel. Returns True on success.
 type RequestLeaveChat struct {
 	// Unique identifier for the target chat
 	ChatID int64 `json:"chat_id,omitempty"`
 }
-
-func (RequestLeaveChat) Method() string { return "leaveChat" }
 
 // Use this method to get up to date information about the chat (current name of the user for one-on-one conversations,
 // current username of a user, group or channel, etc.). Returns a Chat object on success.
@@ -456,8 +416,6 @@ type RequestGetChat struct {
 	// Unique identifier for the target chat
 	ChatID int64 `json:"chat_id,omitempty"`
 }
-
-func (RequestGetChat) Method() string { return "getChat" }
 
 // Use this method to edit text and game messages.
 // On success, if the edited message is not an inline message, the edited Message is returned, otherwise True is returned.
@@ -480,8 +438,6 @@ type RequestEditMessageText struct {
 	ReplyMarkup *InlineKeyboardMarkup `json:"reply_markup,omitempty"`
 }
 
-func (RequestEditMessageText) Method() string { return "editMessageText" }
-
 // Use this method to edit captions of messages.
 // On success, if the edited message is not an inline message, the edited Message is returned, otherwise True is returned.
 type RequestEditMessageCaption struct {
@@ -501,8 +457,6 @@ type RequestEditMessageCaption struct {
 	ReplyMarkup *InlineKeyboardMarkup `json:"reply_markup,omitempty"`
 }
 
-func (RequestEditMessageCaption) Method() string { return "editMessageCaption" }
-
 // Use this method to stop a poll which was sent by the bot. On success, the stopped Poll is returned.
 type RequestStopPoll struct {
 	// Unique identifier for the target chat
@@ -512,8 +466,6 @@ type RequestStopPoll struct {
 	// Optional. A JSON-serialized object for a new message inline keyboard.
 	ReplyMarkup *InlineKeyboardMarkup `json:"reply_markup,omitempty"`
 }
-
-func (RequestStopPoll) Method() string { return "stopPoll" }
 
 // Use this method to delete a message, including service messages, with the following limitations:
 // - A message can only be deleted if it was sent less than 48 hours ago.
@@ -530,5 +482,3 @@ type RequestDeleteMessage struct {
 	// Identifier of the message to delete
 	MessageID int64 `json:"message_id,omitempty"`
 }
-
-func (RequestDeleteMessage) Method() string { return "deleteMessage" }
