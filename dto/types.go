@@ -333,7 +333,7 @@ type Sticker struct {
 	FileID string `json:"file_id,omitempty"`
 	// Unique identifier for this file, which is supposed to be the same over time and for different bots. Can't be used to download or reuse the file.
 	FileUniqueID string `json:"file_unique_id,omitempty"`
-	// Sticker widthString
+	// Sticker widthstring
 	Width int `json:"width,omitempty"`
 	// Sticker height
 	Height int `json:"height,omitempty"`
@@ -1330,3 +1330,37 @@ type PreCheckoutQuery struct {
 
 // TODO: implement
 type PassportData struct{}
+
+// This object represents an incoming inline query.
+// When the user sends an empty query, your bot could return some default or trending results.
+type InlineQuery struct {
+	// Unique identifier for this query
+	ID string `json:"id,omitempty"`
+	// Sender
+	From *User `json:"from,omitempty"`
+	// Text of the query (up to 256 characters)
+	Query string `json:"query,omitempty"`
+	// Offset of the results to be returned, can be controlled by the bot
+	Offset string `json:"offset,omitempty"`
+	// Optional. Type of the chat, from which the inline query was sent.
+	// Can be either “sender” for a private chat with the inline query sender, “private”, “group”, “supergroup”, or “channel”.
+	// The chat type should be always known for requests sent from official clients and most third-party clients, unless the request was sent from a secret chat
+	ChatType ChatType `json:"chat_type,omitempty"`
+	// Optional. Sender location, only for bots that request user location
+	Location *Location `json:"location,omitempty"`
+}
+
+// Represents a result of an inline query that was chosen by the user and sent to their chat partner.
+type ChosenInlineResult struct {
+	// The unique identifier for the result that was chosen
+	ResultID string `json:"result_id,omitempty"`
+	// The user that chose the result
+	From *User `json:"from,omitempty"`
+	// Optional. Sender location, only for bots that require user location
+	Location *Location `json:"location,omitempty"`
+	// Optional. Identifier of the sent inline message. Available only if there is an inline keyboard attached to the message.
+	// Will be also received in callback queries and can be used to edit the message.
+	InlineMessageID string `json:"inline_message_id,omitempty"`
+	// The query that was used to obtain the result
+	Query string `json:"query,omitempty"`
+}
