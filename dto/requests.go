@@ -64,7 +64,7 @@ type RequestSendInvoice struct {
 }
 
 // Use this method to send text messages. On success, the sent Message is returned
-type RequetSendMessage struct {
+type RequestSendMessage struct {
 	// Unique identifier for the target chat
 	ChatID int64 `json:"chat_id,omitempty"`
 	// Text of the message to be sent, 1-4096 characters after entities parsing
