@@ -2,6 +2,7 @@ package tbot_test
 
 import (
 	"io/ioutil"
+	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -11,7 +12,7 @@ import (
 
 func TestTBot(t *testing.T) {
 	client, err := tbot.Connect(tbot.Config{
-		AccessToken: "",
+		AccessToken: os.Getenv("ACCESS_TOKEN"),
 	})
 	assert.NoError(t, err)
 
@@ -31,11 +32,12 @@ func TestTBot(t *testing.T) {
 			if u.UpdateID > offset {
 				offset = u.UpdateID
 			}
-			println("offset", offset)
 
 			if u.Message == nil {
 				continue
 			}
+
+			println("offset", offset, "chat_id", u.Message.Chat.ID)
 
 			switch u.Message.Text {
 			case "board":
