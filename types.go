@@ -34,7 +34,7 @@ type SendFileData struct {
 	data []byte
 }
 
-func (SendFileData) IsMultipart() bool { return false }
+func (SendFileData) IsMultipart() bool { return true }
 
 func (f SendFileData) WriteTo(field string, w *multipart.Writer) error {
 	part, err := w.CreateFormFile(field, f.name)

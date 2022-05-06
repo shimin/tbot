@@ -18,7 +18,7 @@ func TestTBot(t *testing.T) {
 	fileData, err := ioutil.ReadFile("go.mod")
 	assert.NoError(t, err)
 
-	var offset int64 = 497141827
+	var offset int64 = 497141835
 	for {
 		updates, err := client.GetUpdates(&tbot.RequestGetUpdates{
 			Offset:  offset + 1,

@@ -134,9 +134,9 @@ func (r *RequestSendPhoto) IsMultipart() bool {
 	return r.Photo != nil && r.Photo.IsMultipart()
 }
 
-func (r *RequestSendPhoto) MultipartForm() (buf *bytes.Buffer, ctype string, err error) {
-	buf = new(bytes.Buffer)
-	writer := multipart.NewWriter(buf)
+func (r *RequestSendPhoto) MultipartForm() (data []byte, ctype string, err error) {
+	var buf bytes.Buffer
+	writer := multipart.NewWriter(&buf)
 
 	_ = writer.WriteField("chat_id", strconv.FormatInt(r.ChatID, 10))
 
@@ -147,10 +147,9 @@ func (r *RequestSendPhoto) MultipartForm() (buf *bytes.Buffer, ctype string, err
 		_ = writer.WriteField("caption", r.Caption)
 	}
 
-	if err := writer.Close(); err != nil {
-		return nil, "", err
-	}
+	err = writer.Close()
 	ctype = writer.FormDataContentType()
+	data = buf.Bytes()
 	return
 }
 
@@ -195,9 +194,9 @@ func (r *RequestSendAudio) IsMultipart() bool {
 	return r.Audio != nil && r.Audio.IsMultipart() || r.Thumb != nil && r.Thumb.IsMultipart()
 }
 
-func (r *RequestSendAudio) MultipartForm() (buf *bytes.Buffer, ctype string, err error) {
-	buf = new(bytes.Buffer)
-	writer := multipart.NewWriter(buf)
+func (r *RequestSendAudio) MultipartForm() (data []byte, ctype string, err error) {
+	var buf bytes.Buffer
+	writer := multipart.NewWriter(&buf)
 
 	_ = writer.WriteField("chat_id", strconv.FormatInt(r.ChatID, 10))
 	if r.Caption != "" {
@@ -210,10 +209,9 @@ func (r *RequestSendAudio) MultipartForm() (buf *bytes.Buffer, ctype string, err
 		_ = r.Thumb.WriteTo("thumb", writer)
 	}
 
-	if err := writer.Close(); err != nil {
-		return nil, "", err
-	}
+	err = writer.Close()
 	ctype = writer.FormDataContentType()
+	data = buf.Bytes()
 	return
 }
 
@@ -252,9 +250,9 @@ func (r *RequestSendDocument) IsMultipart() bool {
 	return r.Document != nil && r.Document.IsMultipart() || r.Thumb != nil && r.Thumb.IsMultipart()
 }
 
-func (r *RequestSendDocument) MultipartForm() (buf *bytes.Buffer, ctype string, err error) {
-	buf = new(bytes.Buffer)
-	writer := multipart.NewWriter(buf)
+func (r *RequestSendDocument) MultipartForm() (data []byte, ctype string, err error) {
+	var buf bytes.Buffer
+	writer := multipart.NewWriter(&buf)
 
 	_ = writer.WriteField("chat_id", strconv.FormatInt(r.ChatID, 10))
 	if r.Caption != "" {
@@ -267,10 +265,9 @@ func (r *RequestSendDocument) MultipartForm() (buf *bytes.Buffer, ctype string, 
 		_ = r.Thumb.WriteTo("thumb", writer)
 	}
 
-	if err := writer.Close(); err != nil {
-		return nil, "", err
-	}
+	err = writer.Close()
 	ctype = writer.FormDataContentType()
+	data = buf.Bytes()
 	return
 }
 
@@ -315,9 +312,9 @@ func (r *RequestSendVideo) IsMultipart() bool {
 	return r.Video != nil && r.Video.IsMultipart() || r.Thumb != nil && r.Thumb.IsMultipart()
 }
 
-func (r *RequestSendVideo) MultipartForm() (buf *bytes.Buffer, ctype string, err error) {
-	buf = new(bytes.Buffer)
-	writer := multipart.NewWriter(buf)
+func (r *RequestSendVideo) MultipartForm() (data []byte, ctype string, err error) {
+	var buf bytes.Buffer
+	writer := multipart.NewWriter(&buf)
 
 	_ = writer.WriteField("chat_id", strconv.FormatInt(r.ChatID, 10))
 	if r.Caption != "" {
@@ -330,10 +327,9 @@ func (r *RequestSendVideo) MultipartForm() (buf *bytes.Buffer, ctype string, err
 		_ = r.Thumb.WriteTo("thumb", writer)
 	}
 
-	if err := writer.Close(); err != nil {
-		return nil, "", err
-	}
+	err = writer.Close()
 	ctype = writer.FormDataContentType()
+	data = buf.Bytes()
 	return
 }
 
