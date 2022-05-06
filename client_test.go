@@ -113,6 +113,12 @@ func TestTBot(t *testing.T) {
 					Document: tbot.NewFile("go.mod", fileData),
 				})
 				check(err)
+			case "delete":
+				err = client.DeleteMessage(&tbot.RequestDeleteMessage{
+					ChatID:    u.Message.Chat.ID,
+					MessageID: u.Message.MessageID,
+				})
+				check(err)
 			default:
 				_, err = client.SendMessage(&tbot.RequestSendMessage{
 					ChatID: u.Message.Chat.ID,
