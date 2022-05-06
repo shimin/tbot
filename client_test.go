@@ -14,7 +14,7 @@ func TestTBot(t *testing.T) {
 	})
 	assert.NoError(t, err)
 
-	var offset int64 = 497141779
+	var offset int64 = 497141804
 	for {
 		updates, err := client.GetUpdates(&tbot.RequestGetUpdates{
 			Offset:  offset + 1,
@@ -93,6 +93,13 @@ func TestTBot(t *testing.T) {
 							URL: "https://ya.ru",
 						},
 					},
+				})
+				assert.NoError(t, err)
+			case "photo":
+				_, err = client.SendPhoto(&tbot.RequestSendPhoto{
+					ChatID:  u.Message.Chat.ID,
+					Caption: "take photo!",
+					Photo:   tbot.NewFileURL("https://photolemur.com/uploads/blog/unnamed.jpg"),
 				})
 				assert.NoError(t, err)
 			}

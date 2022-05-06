@@ -130,6 +130,30 @@ type RequestSendPhoto struct {
 	ReplyMarkup ReplyMarkup `json:"reply_markup,omitempty"`
 }
 
+func (r *RequestSendPhoto) IsMultipart() bool {
+	return r.Photo != nil && r.Photo.IsMultipart()
+}
+
+func (r *RequestSendPhoto) MultipartForm() (*bytes.Buffer, error) {
+	var buf bytes.Buffer
+	writer := multipart.NewWriter(&buf)
+
+	_ = writer.WriteField("chat_id", strconv.FormatInt(r.ChatID, 10))
+
+	if r.Photo != nil {
+		_ = r.Photo.WriteTo("photo", writer)
+	}
+	if r.Caption != "" {
+		_ = writer.WriteField("caption", r.Caption)
+	}
+
+	if err := writer.Close(); err != nil {
+		return nil, err
+	}
+
+	return &buf, nil
+}
+
 // Use this method to send audio files, if you want Telegram clients to display them in the music player.
 // Your audio must be in the .MP3 or .M4A format. On success, the sent Message is returned.
 // Bots can currently send audio files of up to 50 MB in size, this limit may be changed in the future.
@@ -167,6 +191,32 @@ type RequestSendAudio struct {
 	ReplyMarkup ReplyMarkup `json:"reply_markup,omitempty"`
 }
 
+func (r *RequestSendAudio) IsMultipart() bool {
+	return r.Audio != nil && r.Audio.IsMultipart() || r.Thumb != nil && r.Thumb.IsMultipart()
+}
+
+func (r *RequestSendAudio) MultipartForm() (*bytes.Buffer, error) {
+	var buf bytes.Buffer
+	writer := multipart.NewWriter(&buf)
+
+	_ = writer.WriteField("chat_id", strconv.FormatInt(r.ChatID, 10))
+	if r.Caption != "" {
+		_ = writer.WriteField("caption", r.Caption)
+	}
+	if r.Audio != nil {
+		_ = r.Audio.WriteTo("audio", writer)
+	}
+	if r.Thumb != nil {
+		_ = r.Thumb.WriteTo("thumb", writer)
+	}
+
+	if err := writer.Close(); err != nil {
+		return nil, err
+	}
+
+	return &buf, nil
+}
+
 // Use this method to send general files. On success, the sent Message is returned.
 // Bots can currently send files of any type of up to 50 MB in size, this limit may be changed in the future.
 type RequestSendDocument struct {
@@ -199,43 +249,20 @@ type RequestSendDocument struct {
 }
 
 func (r *RequestSendDocument) IsMultipart() bool {
-	if _, ok := r.Document.([]byte); ok {
-		return true
-	}
-	if _, ok := r.Thumb.([]byte); ok {
-		return true
-	}
-	return false
+	return r.Document != nil && r.Document.IsMultipart() || r.Thumb != nil && r.Thumb.IsMultipart()
 }
 
 func (r *RequestSendDocument) MultipartForm() (*bytes.Buffer, error) {
 	var buf bytes.Buffer
 	writer := multipart.NewWriter(&buf)
 
-	if err := writer.WriteField("chat_id", strconv.FormatInt(r.ChatID, 10)); err != nil {
-		return nil, err
+	_ = writer.WriteField("chat_id", strconv.FormatInt(r.ChatID, 10))
+	_ = writer.WriteField("caption", r.Caption)
+	if r.Document != nil {
+		_ = r.Document.WriteTo("document", writer)
 	}
-	if err := writer.WriteField("caption", r.Caption); err != nil {
-		return nil, err
-	}
-
-	if data, ok := r.Document.([]byte); ok {
-		part, err := writer.CreateFormFile("document", "document.json")
-		if err != nil {
-			return nil, err
-		}
-		if _, err = part.Write(data); err != nil {
-			return nil, err
-		}
-	}
-	if data, ok := r.Thumb.([]byte); ok {
-		part, err := writer.CreateFormFile("thumb", "thumb")
-		if err != nil {
-			return nil, err
-		}
-		if _, err = part.Write(data); err != nil {
-			return nil, err
-		}
+	if r.Thumb != nil {
+		_ = r.Thumb.WriteTo("thumb", writer)
 	}
 
 	if err := writer.Close(); err != nil {
@@ -280,6 +307,30 @@ type RequestSendVideo struct {
 	// instructions to remove reply keyboard or to force a reply from the user.
 	// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
 	ReplyMarkup ReplyMarkup `json:"reply_markup,omitempty"`
+}
+
+func (r *RequestSendVideo) IsMultipart() bool {
+	return r.Video != nil && r.Video.IsMultipart() || r.Thumb != nil && r.Thumb.IsMultipart()
+}
+
+func (r *RequestSendVideo) MultipartForm() (*bytes.Buffer, error) {
+	var buf bytes.Buffer
+	writer := multipart.NewWriter(&buf)
+
+	_ = writer.WriteField("chat_id", strconv.FormatInt(r.ChatID, 10))
+	_ = writer.WriteField("caption", r.Caption)
+	if r.Video != nil {
+		_ = r.Video.WriteTo("video", writer)
+	}
+	if r.Thumb != nil {
+		_ = r.Thumb.WriteTo("thumb", writer)
+	}
+
+	if err := writer.Close(); err != nil {
+		return nil, err
+	}
+
+	return &buf, nil
 }
 
 // Use this method to send a group of photos, videos, documents or audios as an album.

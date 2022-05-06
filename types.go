@@ -1,18 +1,51 @@
 package tbot
 
+import "mime/multipart"
+
 // File to send. Pass a file_id as string to send a file that exists on the Telegram servers (recommended),
 // pass an HTTP URL as a string for Telegram to get a file from the Internet, or upload a new one using multipart/form-data.
-// InputFile or string
-type SendFile interface{}
+type SendFile interface {
+	IsMultipart() bool
+	WriteTo(field string, w *multipart.Writer) error
+}
 
-// This object represents the content of a media message to be sent. It should be one of
-// - InputMediaAnimation
-// - InputMediaDocument
-// - InputMediaAudio
-// - InputMediaPhoto
-// - InputMediaVideo
-type InputMedia interface {
-	IsInputMedia()
+type SendFileID string
+
+func (SendFileID) IsMultipart() bool { return false }
+
+func (f SendFileID) WriteTo(field string, w *multipart.Writer) error {
+	return w.WriteField(field, string(f))
+}
+
+func NewFileID(id string) SendFile { return SendFileID(id) }
+
+type SendFileURL string
+
+func (SendFileURL) IsMultipart() bool { return false }
+
+func (f SendFileURL) WriteTo(field string, w *multipart.Writer) error {
+	return w.WriteField(field, string(f))
+}
+
+func NewFileURL(path string) SendFile { return SendFileURL(path) }
+
+type SendFileData struct {
+	name string
+	data []byte
+}
+
+func (SendFileData) IsMultipart() bool { return false }
+
+func (f SendFileData) WriteTo(field string, w *multipart.Writer) error {
+	part, err := w.CreateFormFile(field, f.name)
+	if err == nil {
+		_, err = part.Write(f.data)
+	}
+	return err
+}
+
+func NewFile(name string, data []byte) SendFile {
+	return &SendFileData{name: name, data: data}
 }
 
 // Unix time seconds
@@ -1064,6 +1097,16 @@ type ResponseParameters struct {
 	MigrateToChatID int64 `json:"migrate_to_chat_id,omitempty"`
 	// Optional. In case of exceeding flood control, the number of seconds left to wait before the request can be repeated
 	RetryAfter int64 `json:"retry_after,omitempty"`
+}
+
+// This object represents the content of a media message to be sent. It should be one of
+// - InputMediaAnimation
+// - InputMediaDocument
+// - InputMediaAudio
+// - InputMediaPhoto
+// - InputMediaVideo
+type InputMedia interface {
+	IsInputMedia()
 }
 
 // Represents a photo to be sent.
