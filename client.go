@@ -23,18 +23,19 @@ func Connect(conf Config) (*Client, error) {
 
 type fileRequest interface {
 	IsMultipart() bool
-	MultipartForm() (*bytes.Buffer, error)
+	MultipartForm() (buf *bytes.Buffer, ctype string, err error)
 }
 
 func (c *Client) Do(method string, src, dst interface{}) (err error) {
 	url := fmt.Sprintf("%s/bot%s/%s", c.conf.EndPoint, c.conf.AccessToken, method)
 
+	ctype := "application/json"
 	var body *bytes.Buffer
 
 	fileSrc, ok := src.(fileRequest)
 	isMultipart := ok && fileSrc.IsMultipart()
 	if isMultipart {
-		body, err = fileSrc.MultipartForm()
+		body, ctype, err = fileSrc.MultipartForm()
 		if err != nil {
 			return err
 		}
@@ -43,11 +44,6 @@ func (c *Client) Do(method string, src, dst interface{}) (err error) {
 		if err := json.NewEncoder(body).Encode(src); err != nil {
 			return err
 		}
-	}
-
-	ctype := "application/json"
-	if isMultipart {
-		ctype = "multipart/form-data"
 	}
 
 	req, err := http.NewRequest(http.MethodPost, url, body)
@@ -63,6 +59,7 @@ func (c *Client) Do(method string, src, dst interface{}) (err error) {
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
+		println("status", res.StatusCode)
 		return fmt.Errorf("status: %d", res.StatusCode)
 	}
 

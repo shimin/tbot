@@ -1,6 +1,7 @@
 package tbot_test
 
 import (
+	"io/ioutil"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -14,14 +15,17 @@ func TestTBot(t *testing.T) {
 	})
 	assert.NoError(t, err)
 
-	var offset int64 = 497141804
+	fileData, err := ioutil.ReadFile("go.mod")
+	assert.NoError(t, err)
+
+	var offset int64 = 497141827
 	for {
 		updates, err := client.GetUpdates(&tbot.RequestGetUpdates{
 			Offset:  offset + 1,
 			Limit:   100,
 			Timeout: 10,
 		})
-		assert.NoError(t, err)
+		check(err)
 
 		for _, u := range updates {
 			if u.UpdateID > offset {
@@ -51,7 +55,7 @@ func TestTBot(t *testing.T) {
 						},
 					},
 				})
-				assert.NoError(t, err)
+				check(err)
 			case "menu":
 				_, err = client.SendMessage(&tbot.RequestSendMessage{
 					ChatID: u.Message.Chat.ID,
@@ -69,12 +73,12 @@ func TestTBot(t *testing.T) {
 						},
 					},
 				})
-				assert.NoError(t, err)
+				check(err)
 			case "off":
 				err = client.SetChatMenuButton(&tbot.RequestSetChatMenuButton{
 					ChatID: u.Message.Chat.ID,
 				})
-				assert.NoError(t, err)
+				check(err)
 				_, err = client.SendMessage(&tbot.RequestSendMessage{
 					ChatID: u.Message.Chat.ID,
 					Text:   "off",
@@ -82,7 +86,7 @@ func TestTBot(t *testing.T) {
 						RemoveKeyboard: true,
 					},
 				})
-				assert.NoError(t, err)
+				check(err)
 			case "on":
 				err = client.SetChatMenuButton(&tbot.RequestSetChatMenuButton{
 					ChatID: u.Message.Chat.ID,
@@ -94,21 +98,34 @@ func TestTBot(t *testing.T) {
 						},
 					},
 				})
-				assert.NoError(t, err)
+				check(err)
 			case "photo":
 				_, err = client.SendPhoto(&tbot.RequestSendPhoto{
 					ChatID:  u.Message.Chat.ID,
 					Caption: "take photo!",
 					Photo:   tbot.NewFileURL("https://photolemur.com/uploads/blog/unnamed.jpg"),
 				})
-				assert.NoError(t, err)
+				check(err)
+			case "file":
+				_, err = client.SendDocument(&tbot.RequestSendDocument{
+					ChatID:   u.Message.Chat.ID,
+					Caption:  "take file!",
+					Document: tbot.NewFile("go.mod", fileData),
+				})
+				check(err)
+			default:
+				_, err = client.SendMessage(&tbot.RequestSendMessage{
+					ChatID: u.Message.Chat.ID,
+					Text:   u.Message.Text,
+				})
+				check(err)
 			}
-
-			_, err = client.SendMessage(&tbot.RequestSendMessage{
-				ChatID: u.Message.Chat.ID,
-				Text:   u.Message.Text,
-			})
-			assert.NoError(t, err)
 		}
+	}
+}
+
+func check(err error) {
+	if err != nil {
+		panic(err)
 	}
 }

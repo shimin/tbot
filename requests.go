@@ -134,9 +134,9 @@ func (r *RequestSendPhoto) IsMultipart() bool {
 	return r.Photo != nil && r.Photo.IsMultipart()
 }
 
-func (r *RequestSendPhoto) MultipartForm() (*bytes.Buffer, error) {
-	var buf bytes.Buffer
-	writer := multipart.NewWriter(&buf)
+func (r *RequestSendPhoto) MultipartForm() (buf *bytes.Buffer, ctype string, err error) {
+	buf = new(bytes.Buffer)
+	writer := multipart.NewWriter(buf)
 
 	_ = writer.WriteField("chat_id", strconv.FormatInt(r.ChatID, 10))
 
@@ -148,10 +148,10 @@ func (r *RequestSendPhoto) MultipartForm() (*bytes.Buffer, error) {
 	}
 
 	if err := writer.Close(); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-
-	return &buf, nil
+	ctype = writer.FormDataContentType()
+	return
 }
 
 // Use this method to send audio files, if you want Telegram clients to display them in the music player.
@@ -195,9 +195,9 @@ func (r *RequestSendAudio) IsMultipart() bool {
 	return r.Audio != nil && r.Audio.IsMultipart() || r.Thumb != nil && r.Thumb.IsMultipart()
 }
 
-func (r *RequestSendAudio) MultipartForm() (*bytes.Buffer, error) {
-	var buf bytes.Buffer
-	writer := multipart.NewWriter(&buf)
+func (r *RequestSendAudio) MultipartForm() (buf *bytes.Buffer, ctype string, err error) {
+	buf = new(bytes.Buffer)
+	writer := multipart.NewWriter(buf)
 
 	_ = writer.WriteField("chat_id", strconv.FormatInt(r.ChatID, 10))
 	if r.Caption != "" {
@@ -211,10 +211,10 @@ func (r *RequestSendAudio) MultipartForm() (*bytes.Buffer, error) {
 	}
 
 	if err := writer.Close(); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-
-	return &buf, nil
+	ctype = writer.FormDataContentType()
+	return
 }
 
 // Use this method to send general files. On success, the sent Message is returned.
@@ -252,12 +252,14 @@ func (r *RequestSendDocument) IsMultipart() bool {
 	return r.Document != nil && r.Document.IsMultipart() || r.Thumb != nil && r.Thumb.IsMultipart()
 }
 
-func (r *RequestSendDocument) MultipartForm() (*bytes.Buffer, error) {
-	var buf bytes.Buffer
-	writer := multipart.NewWriter(&buf)
+func (r *RequestSendDocument) MultipartForm() (buf *bytes.Buffer, ctype string, err error) {
+	buf = new(bytes.Buffer)
+	writer := multipart.NewWriter(buf)
 
 	_ = writer.WriteField("chat_id", strconv.FormatInt(r.ChatID, 10))
-	_ = writer.WriteField("caption", r.Caption)
+	if r.Caption != "" {
+		_ = writer.WriteField("caption", r.Caption)
+	}
 	if r.Document != nil {
 		_ = r.Document.WriteTo("document", writer)
 	}
@@ -266,10 +268,10 @@ func (r *RequestSendDocument) MultipartForm() (*bytes.Buffer, error) {
 	}
 
 	if err := writer.Close(); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-
-	return &buf, nil
+	ctype = writer.FormDataContentType()
+	return
 }
 
 // Use this method to send video files, Telegram clients support mp4 videos (other formats may be sent as Document).
@@ -313,12 +315,14 @@ func (r *RequestSendVideo) IsMultipart() bool {
 	return r.Video != nil && r.Video.IsMultipart() || r.Thumb != nil && r.Thumb.IsMultipart()
 }
 
-func (r *RequestSendVideo) MultipartForm() (*bytes.Buffer, error) {
-	var buf bytes.Buffer
-	writer := multipart.NewWriter(&buf)
+func (r *RequestSendVideo) MultipartForm() (buf *bytes.Buffer, ctype string, err error) {
+	buf = new(bytes.Buffer)
+	writer := multipart.NewWriter(buf)
 
 	_ = writer.WriteField("chat_id", strconv.FormatInt(r.ChatID, 10))
-	_ = writer.WriteField("caption", r.Caption)
+	if r.Caption != "" {
+		_ = writer.WriteField("caption", r.Caption)
+	}
 	if r.Video != nil {
 		_ = r.Video.WriteTo("video", writer)
 	}
@@ -327,10 +331,10 @@ func (r *RequestSendVideo) MultipartForm() (*bytes.Buffer, error) {
 	}
 
 	if err := writer.Close(); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-
-	return &buf, nil
+	ctype = writer.FormDataContentType()
+	return
 }
 
 // Use this method to send a group of photos, videos, documents or audios as an album.
