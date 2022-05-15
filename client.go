@@ -49,7 +49,6 @@ func (c *Client) Do(method string, src, dst interface{}) (err error) {
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		println("status", res.StatusCode)
 		return fmt.Errorf("status: %d", res.StatusCode)
 	}
 
