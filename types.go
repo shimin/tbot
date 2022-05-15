@@ -1445,3 +1445,30 @@ type Update struct {
 	// Optional. A request to join the chat has been sent. The bot must have the can_invite_users administrator right in the chat to receive these updates.
 	ChatJoinRequest *ChatJoinRequest `json:"chat_join_request,omitempty"`
 }
+
+type ChatAction string
+
+const (
+	// for text messages
+	ChatActionTyping ChatAction = "typing"
+	// for photos
+	ChatActionUploadPhoto ChatAction = "upload_photo"
+	// for video
+	ChatActionUploadVideo ChatAction = "upload_video"
+	// for videos
+	ChatActionRecordVideo ChatAction = "record_video"
+	// for voice notes
+	ChatActionUploadVoice ChatAction = "upload_voice"
+	// for voice notes
+	ChatActionRecordVoice ChatAction = "record_voice"
+	// for general files
+	ChatActionUploadDocument ChatAction = "upload_document"
+	// for stickers
+	ChatActionChooseSticker ChatAction = "choose_sticker"
+	// for location data
+	ChatActionFindLocation ChatAction = "find_location"
+	// for video notes
+	ChatActionRecordVideoNote ChatAction = "record_video_note"
+	// for video notes
+	ChatActionUploadVideoNote ChatAction = "upload_video_note"
+)
