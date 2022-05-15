@@ -136,3 +136,7 @@ func (c *Client) GetChatMenuButton(req *RequestGetChatMenuButton) (*MenuButton, 
 	var res MenuButton
 	return &res, c.Do("getChatMenuButton", req, &res)
 }
+
+func (c *Client) SendCallbackQueryAnswer(req *RequestCallbackQueryAnswer) error {
+	return c.Do("answerCallbackQuery", req, nil)
+}
