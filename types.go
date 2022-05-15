@@ -1449,6 +1449,8 @@ type Update struct {
 type ChatAction string
 
 const (
+	// for reset action
+	ChatActionReset ChatAction = ""
 	// for text messages
 	ChatActionTyping ChatAction = "typing"
 	// for photos
