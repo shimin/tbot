@@ -137,15 +137,20 @@ func (c *Client) GetChatMenuButton(req *RequestGetChatMenuButton) (*MenuButton, 
 	return &res, c.Do("getChatMenuButton", req, &res)
 }
 
+func (c *Client) SendAnswerWebAppQuery(req *RequestAnswerWebAppQuery) (*SentWebAppMessage, error) {
+	var res SentWebAppMessage
+	return &res, c.Do("answerWebAppQuery", req, &res)
+}
+
 func (c *Client) SendCallbackQueryAnswer(req *RequestCallbackQueryAnswer) error {
 	return c.Do("answerCallbackQuery", req, nil)
 }
 
-func (c *Client) SendSetMyCommands(req *RequestSetMyCommands) error {
+func (c *Client) SetMyCommands(req *RequestSetMyCommands) error {
 	return c.Do("setMyCommands", req, nil)
 }
 
-func (c *Client) SendDeleteMyCommands(req *RequestDeleteMyCommands) error {
+func (c *Client) DeleteMyCommands(req *RequestDeleteMyCommands) error {
 	return c.Do("deleteMyCommands", req, nil)
 }
 

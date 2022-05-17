@@ -1435,6 +1435,12 @@ type AnswerPreCheckoutQuery struct {
 	ErrorMessage string `json:"error_message"`
 }
 
+// Contains information about an inline message sent by a Web App on behalf of a user.
+type SentWebAppMessage struct {
+	// Optional. Identifier of the sent inline message. Available only if there is an inline keyboard attached to the message.
+	InlineMessageID string `json:"inline_message_id"`
+}
+
 // This object represents an incoming update.
 // At most one of the optional parameters can be present in any given update.
 type Update struct {

@@ -682,6 +682,17 @@ type RequestCallbackQueryAnswer struct {
 	CacheTime int64 `json:"cache_time"`
 }
 
+// Use this method to set the result of an interaction with a Web App and send
+// a corresponding message on behalf of the user to the chat from which the query originated.
+// On success, a SentWebAppMessage object is returned.
+type RequestAnswerWebAppQuery struct {
+	// Unique identifier for the query to be answered
+	WebAppQueryID string `json:"web_app_query_id"`
+	// A JSON-serialized object describing the message to be sent.
+	// InlineQueryResult
+	Result interface{} `json:"result"`
+}
+
 // Use this method to change the list of the bot's commands.
 // See https://core.telegram.org/bots#commands for more details about bot commands. Returns True on success.
 type RequestSetMyCommands struct {
