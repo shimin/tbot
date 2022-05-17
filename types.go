@@ -1069,9 +1069,9 @@ type ChatLocation struct {
 // This object represents a bot command
 type BotCommand struct {
 	// Text of the command; 1-32 characters. Can contain only lowercase English letters, digits and underscores.
-	Command string `json:"command,omitempty"`
+	Command string `json:"command"`
 	// Description of the command; 1-256 characters.
-	Description string `json:"description,omitempty"`
+	Description string `json:"description"`
 }
 
 // This object represents the scope to which bot commands are applied. Currently, the following 7 scopes are supported:

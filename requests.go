@@ -688,27 +688,27 @@ type RequestSetMyCommands struct {
 	// A JSON-serialized list of bot commands to be set as the list of the bot's commands. At most 100 commands can be specified.
 	Commands []*BotCommand `json:"commands"`
 	// Optional. A JSON-serialized object, describing scope of users for which the commands are relevant. Defaults to BotCommandScopeDefault.
-	Scope *BotCommandScope `json:"scope"`
+	Scope *BotCommandScope `json:"scope,omitempty"`
 	// Optional. A two-letter ISO 639-1 language code.
 	// If empty, commands will be applied to all users from the given scope, for whose language there are no dedicated commands
-	LanguageCode string `json:"language_code"`
+	LanguageCode string `json:"language_code,omitempty"`
 }
 
 // Use this method to delete the list of the bot's commands for the given scope and user language.
 // After deletion, higher level commands will be shown to affected users. Returns True on success.
 type RequestDeleteMyCommands struct {
 	// Optional. A JSON-serialized object, describing scope of users for which the commands are relevant. Defaults to BotCommandScopeDefault.
-	Scope *BotCommandScope `json:"scope"`
+	Scope *BotCommandScope `json:"scope,omitempty"`
 	// Optional. A two-letter ISO 639-1 language code.
 	// If empty, commands will be applied to all users from the given scope, for whose language there are no dedicated commands
-	LanguageCode string `json:"language_code"`
+	LanguageCode string `json:"language_code,omitempty"`
 }
 
 // Use this method to get the current list of the bot's commands for the given scope and user language.
 // Returns Array of BotCommand on success. If commands aren't set, an empty list is returned.
 type RequestGetMyCommands struct {
 	// Optional. A JSON-serialized object, describing scope of users. Defaults to BotCommandScopeDefault.
-	Scope *BotCommandScope `json:"scope"`
+	Scope *BotCommandScope `json:"scope,omitempty"`
 	// Optional. A two-letter ISO 639-1 language code or an empty string
-	LanguageCode string `json:"language_code"`
+	LanguageCode string `json:"language_code,omitempty"`
 }
