@@ -1074,6 +1074,35 @@ type BotCommand struct {
 	Description string `json:"description,omitempty"`
 }
 
+// This object represents the scope to which bot commands are applied. Currently, the following 7 scopes are supported:
+// - BotCommandScopeDefault
+// - BotCommandScopeAllPrivateChats
+// - BotCommandScopeAllGroupChats
+// - BotCommandScopeAllChatAdministrators
+// - BotCommandScopeChat
+// - BotCommandScopeChatAdministrators
+// - BotCommandScopeChatMember
+type BotCommandScope struct {
+	// Scope type
+	Type BotCommandScopeType `json:"type"`
+	// Optional. Unique identifier for the target chat of the target supergroup (in the format @supergroupusername)
+	ChatID int64 `json:"chat_id,omitempty"`
+	// Optional. Unique identifier of the target user
+	UserID int64 `json:"user_id,omitempty"`
+}
+
+type BotCommandScopeType string
+
+const (
+	BotCommandScopeTypeDefault               = "default"
+	BotCommandScopeTypeAllPrivateChats       = "all_private_chats"
+	BotCommandScopeTypeAllGroupChats         = "all_group_chats"
+	BotCommandScopeTypeAllChatAdministrators = "all_chat_administrators"
+	BotCommandScopeTypeChat                  = "chat"
+	BotCommandScopeTypeChatAdministrators    = "chat_administrators"
+	BotCommandScopeTypeChatMember            = "chat_member"
+)
+
 type MenuButtonType string
 
 const (

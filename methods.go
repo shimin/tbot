@@ -140,3 +140,16 @@ func (c *Client) GetChatMenuButton(req *RequestGetChatMenuButton) (*MenuButton, 
 func (c *Client) SendCallbackQueryAnswer(req *RequestCallbackQueryAnswer) error {
 	return c.Do("answerCallbackQuery", req, nil)
 }
+
+func (c *Client) SendSetMyCommands(req *RequestSetMyCommands) error {
+	return c.Do("setMyCommands", req, nil)
+}
+
+func (c *Client) SendDeleteMyCommands(req *RequestDeleteMyCommands) error {
+	return c.Do("deleteMyCommands", req, nil)
+}
+
+func (c *Client) GetMyCommands(req *RequestGetMyCommands) ([]*BotCommand, error) {
+	var res []*BotCommand
+	return res, c.Do("getMyCommands", req, &res)
+}
