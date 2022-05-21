@@ -1,5 +1,7 @@
 package tbot
 
+import "fmt"
+
 func (c *Client) GetMe() (*User, error) {
 	var res User
 	return &res, c.Do("getMe", nil, &res)
@@ -76,6 +78,12 @@ func (c *Client) SendChatAction(req *RequestSendChatAction) error {
 func (c *Client) GetFile(req *RequestGetFile) (*File, error) {
 	var res File
 	return &res, c.Do("getFile", req, &res)
+}
+
+func (c *Client) GetFileLink(req *RequestGetFile) (link string, err error) {
+	file, err := c.GetFile(req)
+	link = fmt.Sprintf("%s/bot%s/%s", c.conf.EndPoint, c.conf.AccessToken, file.FilePath)
+	return link, err
 }
 
 func (c *Client) PinChatMessage(req *RequestPinChatMessage) error {
