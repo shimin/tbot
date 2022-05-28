@@ -669,6 +669,11 @@ type WebAppInfo struct {
 	URL string `json:"url"`
 }
 
+// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
+type ReplyMarkup interface {
+	IsMarkup()
+}
+
 // This object represents a custom keyboard with reply options (see Introduction to bots for details and examples)
 type ReplyKeyboardMarkup struct {
 	// Array of button rows, each represented by an Array of KeyboardButton objects
@@ -716,11 +721,6 @@ type KeyboardButtonPollType struct {
 	// If quiz is passed, the user will be allowed to create only polls in the quiz mode.
 	// If regular is passed, only regular polls will be allowed. Otherwise, the user will be allowed to create a poll of any type.
 	Type string `json:"type"`
-}
-
-// InlineKeyboardMarkup or ReplyKeyboardMarkup or ReplyKeyboardRemove or ForceReply
-type ReplyMarkup interface {
-	IsMarkup()
 }
 
 // Upon receiving a message with this object, Telegram clients will remove the current custom keyboard and display the default letter-keyboard.
@@ -1484,8 +1484,6 @@ type Update struct {
 type ChatAction string
 
 const (
-	// for reset action
-	ChatActionReset ChatAction = ""
 	// for text messages
 	ChatActionTyping ChatAction = "typing"
 	// for photos
