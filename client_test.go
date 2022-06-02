@@ -7,12 +7,17 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"gitlab.com/knopkalab/tbot"
+	"gitlab.com/gopetkun/tbot"
 )
 
 func TestTBot(t *testing.T) {
+	accessToken := os.Getenv("ACCESS_TOKEN")
+	if accessToken == "" {
+		t.SkipNow()
+	}
+
 	client, err := tbot.Connect(tbot.Config{
-		AccessToken: os.Getenv("ACCESS_TOKEN"),
+		AccessToken: accessToken,
 	})
 	assert.NoError(t, err)
 

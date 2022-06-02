@@ -1,4 +1,4 @@
-module gitlab.com/knopkalab/tbot
+module gitlab.com/gopetkun/tbot
 
 go 1.17
 
