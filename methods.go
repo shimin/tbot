@@ -47,6 +47,9 @@ func (c *Client) SendVideo(req *RequestSendVideo) (*Message, error) {
 }
 
 func (c *Client) SendMediaGroup(req *RequestSendMediaGroup) ([]*Message, error) {
+	for _, item := range req.Media {
+		item.SetInputMediaType()
+	}
 	var res []*Message
 	return res, c.Do("sendMediaGroup", req, &res)
 }
@@ -115,6 +118,17 @@ func (c *Client) EditMessageText(req *RequestEditMessageText) (*Message, error) 
 func (c *Client) EditMessageCaption(req *RequestEditMessageCaption) (*Message, error) {
 	var res Message
 	return &res, c.Do("editMessageCaption", req, &res)
+}
+
+func (c *Client) EditMessageMedia(req *RequestEditMessageMedia) (*Message, error) {
+	req.Media.SetInputMediaType()
+	var res Message
+	return &res, c.Do("editMessageMedia", req, &res)
+}
+
+func (c *Client) EditMessageReplyMarkup(req *RequestEditMessageReplyMarkup) (*Message, error) {
+	var res Message
+	return &res, c.Do("editMessageReplyMarkup", req, &res)
 }
 
 func (c *Client) SendPoll(req *RequestSendPoll) (*Message, error) {
