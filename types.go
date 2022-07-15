@@ -65,6 +65,10 @@ type User struct {
 	Username string `json:"username,omitempty"`
 	// Optional. IETF language tag of the user's language
 	LanguageCode string `json:"language_code,omitempty"`
+	// Optional. True, if this user is a Telegram Premium user
+	IsPremium bool `json:"is_premium,omitempty"`
+	// Optional. True, if this user added the bot to the attachment menu
+	AddedToAttachmentMenu bool `json:"added_to_attachment_menu,omitempty"`
 	// Optional. True, if the bot can be invited to groups. Returned only in getMe
 	CanJoinGroups bool `json:"can_join_groups,omitempty"`
 	// Optional. True, if privacy mode is disabled for the bot. Returned only in getMe
@@ -103,6 +107,10 @@ type Chat struct {
 	// Optional. True, if privacy settings of the other party in the private chat allows to use tg://user?id=<user_id> links only in chats with the user.
 	// Returned only in getChat
 	HasPrivateForwards bool `json:"has_private_forwards,omitempty"`
+	// Optional. True, if users need to join the supergroup before they can send messages. Returned only in getChat.
+	JoinToSendMessages bool `json:"join_to_send_messages,omitempty"`
+	// Optional. True, if all users directly joining the supergroup need to be approved by supergroup administrators. Returned only in getChat.
+	JoinByRequest bool `json:"join_by_request,omitempty"`
 	// Optional. Description, for groups, supergroups and channel chats. Returned only in getChat
 	Description string `json:"description,omitempty"`
 	// Optional. Primary invite link, for groups, supergroups and channel chats. Returned only in getChat
@@ -273,22 +281,22 @@ type MessageID struct {
 type MessageEntityType string
 
 const (
-	MessageEntityTypeMention       MessageEntityType = "mention"       // @username
-	MessageEntityTypeHashtag       MessageEntityType = "hashtag"       // #hashtag
-	MessageEntityTypeCashtag       MessageEntityType = "cashtag"       // $USD
-	MessageEntityTypeBotCommand    MessageEntityType = "bot_command"   // /start@jobs_bot
-	MessageEntityTypeURL           MessageEntityType = "url"           // https://telegram.org
-	MessageEntityTypeEmail         MessageEntityType = "email"         // do-not-reply@telegram.org
-	MessageEntityTypePhoneNumber   MessageEntityType = "phone_number"  // +1-212-555-0123
-	MessageEntityTypeBold          MessageEntityType = "bold"          // bold text
-	MessageEntityTypeItalic        MessageEntityType = "italic"        // italic text
-	MessageEntityTypeUnderline     MessageEntityType = "underline"     // underlined text
-	MessageEntityTypeStrikethrough MessageEntityType = "strikethrough" // strikethrough text
-	MessageEntityTypeSpoiler       MessageEntityType = "spoiler"       // spoiler message
-	MessageEntityTypeCode          MessageEntityType = "code"          // monowidth string
-	MessageEntityTypePre           MessageEntityType = "pre"           // monowidth block
-	MessageEntityTypeTextLink      MessageEntityType = "text_link"     // for clickable text URLs
-	MessageEntityTypeTextMention   MessageEntityType = "text_mention"  // for users without usernames
+	MessageEntityMention       MessageEntityType = "mention"       // @username
+	MessageEntityHashtag       MessageEntityType = "hashtag"       // #hashtag
+	MessageEntityCashtag       MessageEntityType = "cashtag"       // $USD
+	MessageEntityBotCommand    MessageEntityType = "bot_command"   // /start@jobs_bot
+	MessageEntityURL           MessageEntityType = "url"           // https://telegram.org
+	MessageEntityEmail         MessageEntityType = "email"         // do-not-reply@telegram.org
+	MessageEntityPhoneNumber   MessageEntityType = "phone_number"  // +1-212-555-0123
+	MessageEntityBold          MessageEntityType = "bold"          // bold text
+	MessageEntityItalic        MessageEntityType = "italic"        // italic text
+	MessageEntityUnderline     MessageEntityType = "underline"     // underlined text
+	MessageEntityStrikethrough MessageEntityType = "strikethrough" // strikethrough text
+	MessageEntitySpoiler       MessageEntityType = "spoiler"       // spoiler message
+	MessageEntityCode          MessageEntityType = "code"          // monowidth string
+	MessageEntityPre           MessageEntityType = "pre"           // monowidth block
+	MessageEntityTextLink      MessageEntityType = "text_link"     // for clickable text URLs
+	MessageEntityTextMention   MessageEntityType = "text_mention"  // for users without usernames
 )
 
 // This object represents one special entity in a text message. For example, hashtags, usernames, URLs, etc.
@@ -370,7 +378,7 @@ type Sticker struct {
 	FileID string `json:"file_id,omitempty"`
 	// Unique identifier for this file, which is supposed to be the same over time and for different bots. Can't be used to download or reuse the file.
 	FileUniqueID string `json:"file_unique_id,omitempty"`
-	// Sticker widthstring
+	// Sticker width
 	Width int `json:"width,omitempty"`
 	// Sticker height
 	Height int `json:"height,omitempty"`
@@ -1128,6 +1136,16 @@ type ResponseParameters struct {
 	RetryAfter int64 `json:"retry_after,omitempty"`
 }
 
+type InputMediaType string
+
+const (
+	InputMediaTypeAnimation InputMediaType = "animation"
+	InputMediaTypeDocument  InputMediaType = "document"
+	InputMediaTypeAudio     InputMediaType = "audio"
+	InputMediaTypePhoto     InputMediaType = "photo"
+	InputMediaTypeVideo     InputMediaType = "video"
+)
+
 // This object represents the content of a media message to be sent. It should be one of
 // - InputMediaAnimation
 // - InputMediaDocument
@@ -1135,13 +1153,13 @@ type ResponseParameters struct {
 // - InputMediaPhoto
 // - InputMediaVideo
 type InputMedia interface {
-	IsInputMedia()
+	SetInputMediaType()
 }
 
 // Represents a photo to be sent.
 type InputMediaPhoto struct {
 	// Type of the result, must be photo
-	Type string `json:"type,omitempty"`
+	Type InputMediaType `json:"type,omitempty"`
 	// File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More info on Sending Files »
 	Media string `json:"media,omitempty"`
 	// Optional. Caption of the photo to be sent, 0-1024 characters after entities parsing
@@ -1152,12 +1170,12 @@ type InputMediaPhoto struct {
 	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
 }
 
-func (InputMediaPhoto) IsInputMedia() {}
+func (in *InputMediaPhoto) SetInputMediaType() { in.Type = InputMediaTypePhoto }
 
 // Represents a video to be sent.
 type InputMediaVideo struct {
 	// Type of the result, must be video
-	Type string `json:"type,omitempty"`
+	Type InputMediaType `json:"type,omitempty"`
 	// File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More info on Sending Files »
 	Media string `json:"media,omitempty"`
 	// Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More info on Sending Files »
@@ -1178,12 +1196,12 @@ type InputMediaVideo struct {
 	SupportsStreaming bool `json:"supports_streaming,omitempty"`
 }
 
-func (InputMediaVideo) IsInputMedia() {}
+func (in *InputMediaVideo) SetInputMediaType() { in.Type = InputMediaTypeVideo }
 
 // Represents an animation file (GIF or H.264/MPEG-4 AVC video without sound) to be sent.
 type InputMediaAnimation struct {
 	// Type of the result, must be animation
-	Type string `json:"type,omitempty"`
+	Type InputMediaType `json:"type,omitempty"`
 	// File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More info on Sending Files »
 	Media string `json:"media,omitempty"`
 	// Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side.
@@ -1206,12 +1224,12 @@ type InputMediaAnimation struct {
 	Duration int64 `json:"duration,omitempty"`
 }
 
-func (InputMediaAnimation) IsInputMedia() {}
+func (in *InputMediaAnimation) SetInputMediaType() { in.Type = InputMediaTypeAnimation }
 
 // Represents an audio file to be treated as music to be sent.
 type InputMediaAudio struct {
 	// Type of the result, must be audio
-	Type string `json:"type,omitempty"`
+	Type InputMediaType `json:"type,omitempty"`
 	// File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More info on Sending Files »
 	Media string `json:"media,omitempty"`
 	// Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side.
@@ -1234,12 +1252,12 @@ type InputMediaAudio struct {
 	Title string `json:"title,omitempty"`
 }
 
-func (InputMediaAudio) IsInputMedia() {}
+func (in *InputMediaAudio) SetInputMediaType() { in.Type = InputMediaTypeAudio }
 
 // Represents a general file to be sent.
 type InputMediaDocument struct {
 	// Type of the result, must be document
-	Type string `json:"type,omitempty"`
+	Type InputMediaType `json:"type,omitempty"`
 	// File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More info on Sending Files »
 	Media string `json:"media,omitempty"`
 	// Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side.
@@ -1258,7 +1276,7 @@ type InputMediaDocument struct {
 	DisableContentTypeDetection bool `json:"disable_content_type_detection,omitempty"`
 }
 
-func (InputMediaDocument) IsInputMedia() {}
+func (in *InputMediaDocument) SetInputMediaType() { in.Type = InputMediaTypeDocument }
 
 // ========================================================================
 
@@ -1372,8 +1390,29 @@ type PreCheckoutQuery struct {
 
 // ========================================================================
 
-// TODO: implement
-type PassportData struct{}
+// Describes Telegram Passport data shared with the bot by the user.
+type PassportData struct {
+	// Array with information about documents and other Telegram Passport elements that was shared with the bot
+	Data []*EncryptedPassportElement `json:"data"`
+	// Encrypted credentials required to decrypt the data
+	Credentials *EncryptedCredentials `json:"credentials"`
+}
+
+type EncryptedPassportElement struct {
+	// TODO: implement
+	// https://core.telegram.org/bots/api#encryptedpassportelement
+}
+
+// Describes data required for decrypting and authenticating EncryptedPassportElement.
+// See the Telegram Passport Documentation for a complete description of the data decryption and authentication processes.
+type EncryptedCredentials struct {
+	// Base64-encoded encrypted JSON-serialized data with unique user's payload, data hashes and secrets required for EncryptedPassportElement decryption and authentication
+	Data string `json:"data"`
+	// Base64-encoded data hash for data authentication
+	Hash string `json:"hash"`
+	// Base64-encoded secret, encrypted with the bot's public RSA key, required for data decryption
+	Secret string `json:"secret"`
+}
 
 // This object represents an incoming inline query.
 // When the user sends an empty query, your bot could return some default or trending results.
