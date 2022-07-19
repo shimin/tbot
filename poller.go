@@ -6,12 +6,12 @@ import (
 )
 
 type PollerHandler interface {
-	Serve(*Update)
+	ServeUpdate(*Update)
 
 	GetLastUpdate() (int64, error)
 	SetLastUpdate(id int64)
 
-	OnError(err error)
+	OnPollError(err error)
 }
 
 func StartPoller(ctx context.Context, client *Client, handler PollerHandler) error {
@@ -42,7 +42,7 @@ func startPollerListenUpdates(ctx context.Context, client *Client, handler Polle
 
 		updates, err := client.GetUpdates(updateRequest)
 		if err != nil {
-			handler.OnError(err)
+			handler.OnPollError(err)
 			time.Sleep(time.Second * 3)
 			continue
 		}
@@ -55,7 +55,7 @@ func startPollerListenUpdates(ctx context.Context, client *Client, handler Polle
 				lastUpdate = u.UpdateID
 				handler.SetLastUpdate(lastUpdate)
 			}
-			handler.Serve(u)
+			handler.ServeUpdate(u)
 		}
 	}
 }

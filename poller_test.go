@@ -37,8 +37,8 @@ func TestPoller(t *testing.T) {
 type testPollerHandler struct {
 }
 
-func (p *testPollerHandler) Serve(u *tbot.Update) {
-	fmt.Println("Serve", u.Message.Text)
+func (p *testPollerHandler) ServeUpdate(u *tbot.Update) {
+	fmt.Println("ServeUpdate", u.Message.Text)
 }
 
 func (p *testPollerHandler) GetLastUpdate() (int64, error) {
@@ -49,6 +49,6 @@ func (p *testPollerHandler) SetLastUpdate(id int64) {
 	fmt.Println("SetLastUpdate", id)
 }
 
-func (p *testPollerHandler) OnError(err error) {
-	fmt.Println("OnError", err)
+func (p *testPollerHandler) OnPollError(err error) {
+	fmt.Println("OnPollError", err)
 }
