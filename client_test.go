@@ -10,7 +10,7 @@ import (
 	"gitlab.com/tehidev/tbot"
 )
 
-func TestTBot(t *testing.T) {
+func TestClient(t *testing.T) {
 	accessToken := os.Getenv("ACCESS_TOKEN")
 	if accessToken == "" {
 		t.SkipNow()
