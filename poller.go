@@ -9,7 +9,7 @@ type PollerHandler interface {
 	ServeUpdate(*Update)
 
 	GetLastUpdate() (int64, error)
-	SetLastUpdate(id int64)
+	PutLastUpdate(id int64)
 
 	OnPollError(err error)
 }
@@ -53,7 +53,7 @@ func startPollerListenUpdates(ctx context.Context, client *Client, handler Polle
 			}
 			if u.UpdateID > lastUpdate {
 				lastUpdate = u.UpdateID
-				handler.SetLastUpdate(lastUpdate)
+				handler.PutLastUpdate(lastUpdate)
 			}
 			handler.ServeUpdate(u)
 		}

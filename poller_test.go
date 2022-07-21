@@ -45,8 +45,8 @@ func (p *testPollerHandler) GetLastUpdate() (int64, error) {
 	return 0, nil
 }
 
-func (p *testPollerHandler) SetLastUpdate(id int64) {
-	fmt.Println("SetLastUpdate", id)
+func (p *testPollerHandler) PutLastUpdate(id int64) {
+	fmt.Println("PutLastUpdate", id)
 }
 
 func (p *testPollerHandler) OnPollError(err error) {
