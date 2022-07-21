@@ -26,13 +26,13 @@ type Description struct {
 type Language string
 
 type ScriptLine struct {
-	IsScript   bool
-	ScriptName string
-	BlockName  string
-	BlockProps map[Language]BlockProps
+	IsScript     bool
+	ScriptName   string
+	HandlerName  string
+	HandlerProps map[Language]HandlerProps
 }
 
-type BlockProps map[string]string
+type HandlerProps map[string]string
 
 func ParseDescription(data []byte) (*Description, error) {
 	var file descriptionFile
@@ -136,40 +136,40 @@ func (d *Description) parseRawScriptLine(rawLine interface{}) (*ScriptLine, erro
 		}
 		return line, nil
 	}
-	if block, ok := rawLine.(map[string]interface{}); ok {
-		if len(block) > 1 {
-			return nil, errors.New("invald block length")
+	if handler, ok := rawLine.(map[string]interface{}); ok {
+		if len(handler) > 1 {
+			return nil, errors.New("invald handler length")
 		}
-		for blockName, blockValue := range block {
-			props, err := d.parseBlockProps(blockValue)
+		for handlerName, handlerAttributes := range handler {
+			props, err := d.parseHandlerProps(handlerAttributes)
 			if err != nil {
-				return nil, fmt.Errorf("block '%s': %s", blockName, err)
+				return nil, fmt.Errorf("handler '%s': %s", handlerName, err)
 			}
 			line := &ScriptLine{
-				IsScript:   false,
-				BlockName:  blockName,
-				BlockProps: props,
+				IsScript:     false,
+				HandlerName:  handlerName,
+				HandlerProps: props,
 			}
 			return line, nil
 		}
 	}
-	return nil, errors.New("invalid block")
+	return nil, errors.New("invalid handler")
 }
 
-func (d *Description) parseBlockProps(blockValue interface{}) (map[Language]BlockProps, error) {
-	if blockValue == nil {
-		langProps := make(map[Language]BlockProps)
+func (d *Description) parseHandlerProps(handlerAttributes interface{}) (map[Language]HandlerProps, error) {
+	if handlerAttributes == nil {
+		langProps := make(map[Language]HandlerProps)
 		for _, lang := range d.Languages {
-			langProps[lang] = make(BlockProps)
+			langProps[lang] = make(HandlerProps)
 		}
 		return langProps, nil
 	}
 
-	if values, ok := blockValue.(map[string]interface{}); ok {
-		langProps := make(map[Language]BlockProps)
+	if values, ok := handlerAttributes.(map[string]interface{}); ok {
+		langProps := make(map[Language]HandlerProps)
 
 		for _, lang := range d.Languages {
-			props := make(BlockProps)
+			props := make(HandlerProps)
 
 			for key, iVal := range values {
 				val := fmt.Sprint(iVal)
