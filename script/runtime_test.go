@@ -8,7 +8,7 @@ import (
 	"gitlab.com/tehidev/tbot/script"
 )
 
-func TestRuntim(t *testing.T) {
+func TestRuntime(t *testing.T) {
 	run, err := script.LoadRuntime("script_contacts.yml")
 	assert.NoError(t, err)
 

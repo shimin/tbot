@@ -8,6 +8,11 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+const (
+	startScriptName   = "start"
+	defaultScriptName = "default"
+)
+
 type descriptionFile struct {
 	FileScripts map[string][]interface{}       `yaml:"scripts"`
 	FileStrings map[string]map[Language]string `yaml:"strings"`
@@ -17,8 +22,6 @@ type Description struct {
 	*descriptionFile
 
 	Scripts map[string][]*ScriptLine
-
-	DefaultScriptName string
 
 	Languages []Language
 }
@@ -47,10 +50,10 @@ func ParseDescription(data []byte) (*Description, error) {
 		Scripts: make(map[string][]*ScriptLine),
 	}
 
-	if err := desc.checkStartScript(); err != nil {
+	if err := desc.checkExistingScript(startScriptName); err != nil {
 		return nil, err
 	}
-	if err := desc.findDefaultScript(); err != nil {
+	if err := desc.checkExistingScript(defaultScriptName); err != nil {
 		return nil, err
 	}
 
@@ -73,34 +76,14 @@ func ParseDescription(data []byte) (*Description, error) {
 	return desc, nil
 }
 
-func (d *Description) checkStartScript() error {
-	if lines, ok := d.FileScripts["start"]; ok {
+func (d *Description) checkExistingScript(name string) error {
+	if lines, ok := d.FileScripts[name]; ok {
 		if len(lines) == 0 {
-			return errors.New("empty start script")
+			return fmt.Errorf("empty '%s' script", name)
 		}
 		return nil
 	}
-	return errors.New("need start script")
-}
-
-func (d *Description) findDefaultScript() error {
-	d.DefaultScriptName = "start"
-	if lines, ok := d.FileScripts["default"]; ok {
-		if len(lines) > 1 {
-			return errors.New("too long default script")
-		}
-		if len(lines) > 0 {
-			name, ok := lines[0].(string)
-			if !ok || name == "" {
-				return errors.New("need script name in default script")
-			}
-			d.DefaultScriptName = name
-		}
-	}
-	if d.FileScripts[d.DefaultScriptName] == nil {
-		return fmt.Errorf("default script '%s' not found", d.DefaultScriptName)
-	}
-	return nil
+	return fmt.Errorf("need '%s' script", name)
 }
 
 func (d *Description) findStringsLanguages() {
@@ -121,7 +104,7 @@ func (d *Description) parseRawScriptLines(rawLines []interface{}) ([]*ScriptLine
 	for i, rawLine := range rawLines {
 		line, err := d.parseRawScriptLine(rawLine)
 		if err != nil {
-			return nil, fmt.Errorf("line %d: %s", i+1, err)
+			return nil, fmt.Errorf("line %d: %s", i, err)
 		}
 		lines[i] = line
 	}
@@ -210,7 +193,7 @@ func (d *Description) checkScriptsLinks() error {
 			if line.IsScript {
 				_, ok := d.Scripts[line.ScriptName]
 				if !ok {
-					return fmt.Errorf("script '%s': line: '%d': script '%s' not found", scriptName, i+1, line.ScriptName)
+					return fmt.Errorf("script '%s': line: '%d': script '%s' not found", scriptName, i, line.ScriptName)
 				}
 			}
 		}
