@@ -11,7 +11,7 @@ import (
 )
 
 func TestClient(t *testing.T) {
-	accessToken := os.Getenv("ACCESS_TOKEN")
+	accessToken := os.Getenv("CLIENT_ACCESS_TOKEN")
 	if accessToken == "" {
 		t.SkipNow()
 	}

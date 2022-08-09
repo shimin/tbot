@@ -1,7 +1,6 @@
 package tbot_test
 
 import (
-	"context"
 	"fmt"
 	"os"
 	"testing"
@@ -13,13 +12,10 @@ import (
 )
 
 func TestPoller(t *testing.T) {
-	accessToken := os.Getenv("ACCESS_TOKEN")
+	accessToken := os.Getenv("POLLER_ACCESS_TOKEN")
 	if accessToken == "" {
 		t.SkipNow()
 	}
-
-	ctx, cancel := context.WithCancel(context.TODO())
-	defer cancel()
 
 	client, err := tbot.Connect(tbot.Config{
 		AccessToken: accessToken,
@@ -28,8 +24,9 @@ func TestPoller(t *testing.T) {
 
 	handler := new(testPollerHandler)
 
-	err = tbot.StartPoller(ctx, client, handler)
+	poller, err := tbot.StartPoller(client, handler)
 	assert.NoError(t, err)
+	defer poller.Stop()
 
 	time.Sleep(time.Second * 20)
 }
@@ -37,8 +34,9 @@ func TestPoller(t *testing.T) {
 type testPollerHandler struct {
 }
 
-func (p *testPollerHandler) ServeUpdate(u *tbot.Update) {
+func (p *testPollerHandler) ServeUpdate(u *tbot.Update) error {
 	fmt.Println("ServeUpdate", u.Message.Text)
+	return nil
 }
 
 func (p *testPollerHandler) GetLastUpdate() (int64, error) {

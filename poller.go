@@ -1,12 +1,9 @@
 package tbot
 
-import (
-	"context"
-	"time"
-)
+import "time"
 
 type PollerHandler interface {
-	ServeUpdate(*Update)
+	ServeUpdate(*Update) error
 
 	GetLastUpdate() (int64, error)
 	PutLastUpdate(id int64)
@@ -14,10 +11,13 @@ type PollerHandler interface {
 	OnPollError(err error)
 }
 
-func StartPoller(ctx context.Context, client *Client, handler PollerHandler) error {
-	if ctx == nil {
-		panic("context no set")
-	}
+type Poller struct {
+	done bool
+
+	FailTimeout time.Duration
+}
+
+func StartPoller(client *Client, handler PollerHandler) (*Poller, error) {
 	if client == nil {
 		panic("client no set")
 	}
@@ -27,35 +27,48 @@ func StartPoller(ctx context.Context, client *Client, handler PollerHandler) err
 
 	lastUpdate, err := handler.GetLastUpdate()
 	if err != nil {
-		return err
+		return nil, err
 	}
-	go startPollerListenUpdates(ctx, client, handler, lastUpdate)
 
-	return nil
+	poller := &Poller{
+		FailTimeout: time.Second * 3,
+	}
+
+	go poller.startListenUpdates(client, handler, lastUpdate)
+
+	return poller, nil
 }
 
-func startPollerListenUpdates(ctx context.Context, client *Client, handler PollerHandler, lastUpdate int64) {
+func (p *Poller) Stop() {
+	p.done = true
+}
+
+func (p *Poller) startListenUpdates(client *Client, handler PollerHandler, lastUpdate int64) {
 	updateRequest := &RequestGetUpdates{Timeout: 10, Limit: 100}
 
-	for ctx.Err() == nil {
+	for !p.done {
 		updateRequest.Offset = lastUpdate + 1
 
 		updates, err := client.GetUpdates(updateRequest)
 		if err != nil {
 			handler.OnPollError(err)
-			time.Sleep(time.Second * 3)
+			time.Sleep(p.FailTimeout)
 			continue
 		}
 
 		for _, u := range updates {
-			if ctx.Err() != nil {
+			if p.done {
+				break
+			}
+			if err = handler.ServeUpdate(u); err != nil {
+				handler.OnPollError(err)
+				time.Sleep(p.FailTimeout)
 				break
 			}
 			if u.UpdateID > lastUpdate {
 				lastUpdate = u.UpdateID
 				handler.PutLastUpdate(lastUpdate)
 			}
-			handler.ServeUpdate(u)
 		}
 	}
 }
