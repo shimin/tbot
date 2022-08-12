@@ -85,7 +85,7 @@ func (c *Client) GetFile(req *RequestGetFile) (*File, error) {
 
 func (c *Client) GetFileLink(req *RequestGetFile) (link string, err error) {
 	file, err := c.GetFile(req)
-	link = fmt.Sprintf("%s/file/bot%s/%s", c.conf.EndPoint, c.conf.AccessToken, file.FilePath)
+	link = fmt.Sprintf("%s/file/bot%s/%s", c.endPoint, c.accessToken, file.FilePath)
 	return link, err
 }
 

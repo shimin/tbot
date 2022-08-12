@@ -16,9 +16,9 @@ func TestClient(t *testing.T) {
 		t.SkipNow()
 	}
 
-	client, err := tbot.Connect(tbot.Config{
-		AccessToken: accessToken,
-	})
+	client, err := tbot.NewClient().
+		WithAccessToken(accessToken).
+		Build()
 	assert.NoError(t, err)
 
 	fileData, err := ioutil.ReadFile("go.mod")

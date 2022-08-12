@@ -2,57 +2,54 @@ package tbot
 
 import "time"
 
-type PollerHandler interface {
-	ServeUpdate(*Update) error
-
+type PollerStorage interface {
 	GetLastUpdate() (int64, error)
 	PutLastUpdate(id int64)
+}
 
+type PollerHandler interface {
+	ServeUpdate(*Update) error
 	OnPollError(err error)
 }
 
 type Poller struct {
 	done bool
 
-	FailTimeout time.Duration
+	client *Client
+
+	storage PollerStorage
+	handler PollerHandler
+
+	pollLimit   int64
+	pollTimeout time.Duration
+	failTimeout time.Duration
 }
 
-func StartPoller(client *Client, handler PollerHandler) (*Poller, error) {
-	if client == nil {
-		panic("client no set")
-	}
-	if handler == nil {
-		panic("handler no set")
-	}
-
-	lastUpdate, err := handler.GetLastUpdate()
+func (p *Poller) start() error {
+	lastUpdate, err := p.storage.GetLastUpdate()
 	if err != nil {
-		return nil, err
+		return err
 	}
 
-	poller := &Poller{
-		FailTimeout: time.Second * 3,
-	}
+	go p.startListenUpdates(lastUpdate)
 
-	go poller.startListenUpdates(client, handler, lastUpdate)
-
-	return poller, nil
+	return nil
 }
 
 func (p *Poller) Stop() {
 	p.done = true
 }
 
-func (p *Poller) startListenUpdates(client *Client, handler PollerHandler, lastUpdate int64) {
-	updateRequest := &RequestGetUpdates{Timeout: 10, Limit: 100}
+func (p *Poller) startListenUpdates(lastUpdate int64) {
+	updateRequest := &RequestGetUpdates{Timeout: 10, Limit: p.pollLimit}
 
 	for !p.done {
 		updateRequest.Offset = lastUpdate + 1
 
-		updates, err := client.GetUpdates(updateRequest)
+		updates, err := p.client.GetUpdates(updateRequest)
 		if err != nil {
-			handler.OnPollError(err)
-			time.Sleep(p.FailTimeout)
+			p.handler.OnPollError(err)
+			time.Sleep(p.failTimeout)
 			continue
 		}
 
@@ -60,14 +57,14 @@ func (p *Poller) startListenUpdates(client *Client, handler PollerHandler, lastU
 			if p.done {
 				break
 			}
-			if err = handler.ServeUpdate(u); err != nil {
-				handler.OnPollError(err)
-				time.Sleep(p.FailTimeout)
+			if err = p.handler.ServeUpdate(u); err != nil {
+				p.handler.OnPollError(err)
+				time.Sleep(p.failTimeout)
 				break
 			}
 			if u.UpdateID > lastUpdate {
 				lastUpdate = u.UpdateID
-				handler.PutLastUpdate(lastUpdate)
+				p.storage.PutLastUpdate(lastUpdate)
 			}
 		}
 	}

@@ -9,15 +9,9 @@ import (
 )
 
 type Client struct {
-	conf *Config
-}
-
-func Connect(conf Config) (*Client, error) {
-	if err := conf.Valid(); err != nil {
-		return nil, err
-	}
-	b := &Client{conf: &conf}
-	return b, nil
+	http        *http.Client
+	endPoint    string
+	accessToken string
 }
 
 type fileRequest interface {
@@ -26,7 +20,7 @@ type fileRequest interface {
 }
 
 func (c *Client) Do(method string, src, dst interface{}) (err error) {
-	url := fmt.Sprintf("%s/bot%s/%s", c.conf.EndPoint, c.conf.AccessToken, method)
+	url := fmt.Sprintf("%s/bot%s/%s", c.endPoint, c.accessToken, method)
 
 	ctype := "application/json"
 	var body []byte
@@ -43,7 +37,7 @@ func (c *Client) Do(method string, src, dst interface{}) (err error) {
 		}
 	}
 
-	res, err := c.conf.Client.Post(url, ctype, bytes.NewReader(body))
+	res, err := c.http.Post(url, ctype, bytes.NewReader(body))
 	if err != nil {
 		return err
 	}
