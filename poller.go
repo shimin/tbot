@@ -21,7 +21,7 @@ type Poller struct {
 }
 
 func (p *Poller) start() error {
-	lastUpdate, err := p.storage.GetLastUpdate()
+	lastUpdate, err := p.storage.GetLastPollUpdate()
 	if err != nil {
 		return err
 	}
@@ -59,7 +59,7 @@ func (p *Poller) startListenUpdates(lastUpdate int64) {
 			}
 			if u.UpdateID > lastUpdate {
 				lastUpdate = u.UpdateID
-				p.storage.PutLastUpdate(lastUpdate)
+				p.storage.PutLastPollUpdate(lastUpdate)
 			}
 		}
 	}
