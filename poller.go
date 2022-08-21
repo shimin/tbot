@@ -1,6 +1,8 @@
 package tbot
 
-import "time"
+import (
+	"time"
+)
 
 type PollerHandler interface {
 	ServeUpdate(*Update) error
@@ -9,6 +11,7 @@ type PollerHandler interface {
 
 type Poller struct {
 	done bool
+	stop chan struct{}
 
 	client *Client
 
@@ -33,9 +36,12 @@ func (p *Poller) start() error {
 
 func (p *Poller) Stop() {
 	p.done = true
+	<-p.stop
 }
 
 func (p *Poller) startListenUpdates(lastUpdate int64) {
+	defer close(p.stop)
+
 	updateRequest := &RequestGetUpdates{Timeout: 10, Limit: p.pollLimit}
 
 	for !p.done {
