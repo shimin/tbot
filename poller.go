@@ -2,11 +2,6 @@ package tbot
 
 import "time"
 
-type PollerStorage interface {
-	GetLastUpdate() (int64, error)
-	PutLastUpdate(id int64)
-}
-
 type PollerHandler interface {
 	ServeUpdate(*Update) error
 	OnPollError(err error)
