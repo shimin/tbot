@@ -54,9 +54,10 @@ func newTestQueueHandler() tbot.QueueHandler {
 type testQueueHandler struct {
 }
 
-func (q *testQueueHandler) ServeUpdate(userID int64, u *tbot.Update) {
-	fmt.Printf("queue.ServeUpdate user(%d) text(%s)\n", userID, u.Message.Text)
-	time.Sleep(time.Second * 3)
+func (q *testQueueHandler) ServeUpdate(u *tbot.Update) error {
+	fmt.Printf("queue.ServeUpdate user(%d) text(%s)\n", u.FromUser().ID, u.Message.Text)
+	time.Sleep(time.Second * 2)
+	return nil
 }
 
 func (q *testQueueHandler) OnTBotError(err error) {

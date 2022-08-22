@@ -1,14 +1,17 @@
 package tbot
 
 import (
+	"errors"
 	"io"
 	"sync"
 )
 
 type QueueHandler interface {
-	ServeUpdate(userID int64, u *Update)
+	ServeUpdate(*Update) error
 	OnTBotError(error)
 }
+
+var errNoUpdates = errors.New("no updates")
 
 type Queue struct {
 	storage QueueStorage
@@ -46,7 +49,7 @@ func (q *Queue) ServeUpdate(update *Update) error {
 		if err := q.storage.PushUpdate(user.ID, update); err != nil {
 			return err
 		}
-		q.processUpdate(user.ID, update)
+		q.checkUpdate(user.ID)
 		return nil
 	}
 }
@@ -58,22 +61,22 @@ func (q *Queue) fetchUpdates() error {
 	}
 	for _, update := range updates {
 		user := update.FromUser()
-		q.processUpdate(user.ID, update)
+		q.checkUpdate(user.ID)
 	}
 	return nil
 }
 
-func (q *Queue) processUpdate(userID int64, update *Update) {
+func (q *Queue) checkUpdate(userID int64) {
 	q.mx.Lock()
 	defer q.mx.Unlock()
 	if _, ok := q.usersWorkers[userID]; !ok {
 		q.wg.Add(1)
 		q.usersWorkers[userID] = struct{}{}
-		go q.serveUpdate(userID, update)
+		go q.receiveUpdates(userID)
 	}
 }
 
-func (q *Queue) serveUpdate(userID int64, update *Update) {
+func (q *Queue) receiveUpdates(userID int64) {
 	defer q.wg.Done()
 	defer func() {
 		q.mx.Lock()
@@ -81,20 +84,37 @@ func (q *Queue) serveUpdate(userID int64, update *Update) {
 		q.mx.Unlock()
 	}()
 
-	for update != nil {
-		q.handler.ServeUpdate(userID, update)
-
-		err := q.storage.PopUpdate(userID, update)
-		if err == nil {
-			select {
-			case <-q.done:
+	for {
+		select {
+		case <-q.done:
+			return
+		default:
+			if err := q.receiveUpdate(userID); err != nil {
+				if err != errNoUpdates {
+					q.OnTBotError(err)
+				}
 				return
-			default:
-				update, err = q.storage.PeekUpdate(userID)
 			}
 		}
-		if err != nil {
-			q.handler.OnTBotError(err)
-		}
 	}
+}
+
+func (q *Queue) receiveUpdate(userID int64) error {
+	update, err := q.storage.PeekUpdate(userID)
+	if err != nil {
+		return err
+	}
+	if update == nil {
+		return errNoUpdates
+	}
+
+	if err = q.handler.ServeUpdate(update); err != nil {
+		return err
+	}
+
+	if err = q.storage.PopUpdate(userID, update); err != nil {
+		return err
+	}
+
+	return nil
 }
