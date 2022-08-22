@@ -1,6 +1,12 @@
 # tbot
 
-telegram bot client
+telegram bot utils
+
+# Pretty handles
+
+tbot.Client -> tbot.Poller -> tbot.Queue -> tbot/script.Runtime
+
+# Client
 
 Example:
 

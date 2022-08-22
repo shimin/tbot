@@ -1,12 +1,10 @@
 package tbot
 
-import (
-	"time"
-)
+import "time"
 
 type PollerHandler interface {
 	ServeUpdate(*Update) error
-	OnPollError(err error)
+	OnTBotError(error)
 }
 
 type Poller struct {
@@ -49,7 +47,7 @@ func (p *Poller) startListenUpdates(lastUpdate int64) {
 
 		updates, err := p.client.GetUpdates(updateRequest)
 		if err != nil {
-			p.handler.OnPollError(err)
+			p.handler.OnTBotError(err)
 			time.Sleep(p.failTimeout)
 			continue
 		}
@@ -59,7 +57,7 @@ func (p *Poller) startListenUpdates(lastUpdate int64) {
 				break
 			}
 			if err = p.handler.ServeUpdate(u); err != nil {
-				p.handler.OnPollError(err)
+				p.handler.OnTBotError(err)
 				time.Sleep(p.failTimeout)
 				break
 			}
