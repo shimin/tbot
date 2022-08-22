@@ -2,9 +2,9 @@
 
 telegram bot utils
 
-# Pretty handles
+# Pretty chat flow processing
 
-tbot.Client -> tbot.Poller -> tbot.Queue -> tbot/script.Runtime
+tbot.Client -> tbot.Poller -> tbot.Queue -> tbot.Runtime
 
 # Client
 

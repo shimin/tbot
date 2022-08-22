@@ -1,0 +1,57 @@
+package tbot
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+type Context struct {
+	runtime *Runtime
+
+	Cursor *Cursor
+	Update *Update
+
+	nextLine   bool
+	nextScript string
+}
+
+func (ctx *Context) Next() error {
+	ctx.nextLine = true
+	return nil
+}
+
+func (ctx *Context) Jump(scriptName string) error {
+	if !ctx.runtime.desc.HasScript(scriptName) {
+		return fmt.Errorf("script '%s' not found", scriptName)
+	}
+	ctx.nextScript = scriptName
+	return nil
+}
+
+func (ctx *Context) GetData(key string) ([]byte, error) {
+	return ctx.runtime.storage.GetData(ctx.Cursor.UserID, key)
+}
+
+func (ctx *Context) SetData(key string, data []byte) error {
+	return ctx.runtime.storage.PutData(ctx.Cursor.UserID, key, data)
+}
+
+func (ctx *Context) GetJSON(key string, dst interface{}) error {
+	data, err := ctx.GetData(key)
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(data, dst)
+}
+
+func (ctx *Context) SetJSON(key string, src interface{}) error {
+	data, err := json.Marshal(src)
+	if err != nil {
+		return err
+	}
+	return ctx.SetData(key, data)
+}
+
+func (ctx *Context) DelData(key string) error {
+	return ctx.runtime.storage.DelData(ctx.Cursor.UserID, key)
+}

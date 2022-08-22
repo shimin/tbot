@@ -1,4 +1,4 @@
-package script
+package tbot
 
 import (
 	"errors"
@@ -6,6 +6,8 @@ import (
 	"strings"
 
 	"gopkg.in/yaml.v3"
+
+	"gitlab.com/tehidev/tbot/language"
 )
 
 const (
@@ -13,42 +15,56 @@ const (
 	defaultScriptName = "default"
 )
 
-type descriptionFile struct {
-	FileScripts map[string][]interface{}       `yaml:"scripts"`
-	FileStrings map[string]map[Language]string `yaml:"strings"`
-}
-
 type Description struct {
-	*descriptionFile
+	FileScripts map[string][]interface{}            `yaml:"scripts"`
+	FileStrings map[string]map[language.Code]string `yaml:"strings"`
 
-	Scripts map[string][]*ScriptLine
+	Scripts map[string][]*ScriptLine `yaml:"-"`
 
-	Languages []Language
+	Handlers  []string        `yaml:"-"`
+	Languages []language.Code `yaml:"-"`
 }
 
-type Language string
+func (d *Description) HasScript(scriptName string) bool {
+	_, ok := d.Scripts[scriptName]
+	return ok
+}
+
+func (d *Description) HasHandler(handlerName string) bool {
+	for _, name := range d.Handlers {
+		if name == handlerName {
+			return true
+		}
+	}
+	return false
+}
+
+func (d *Description) HasLanguage(code language.Code) bool {
+	for _, lang := range d.Languages {
+		if lang == code {
+			return true
+		}
+	}
+	return false
+}
 
 type ScriptLine struct {
 	IsScript     bool
 	ScriptName   string
 	HandlerName  string
-	HandlerProps map[Language]HandlerProps
+	HandlerProps map[language.Code]HandlerProps
 }
 
-type HandlerProps map[string]string
-
 func ParseDescription(data []byte) (*Description, error) {
-	var file descriptionFile
+	var desc Description
 
-	if err := yaml.Unmarshal(data, &file); err != nil {
+	if err := yaml.Unmarshal(data, &desc); err != nil {
 		return nil, err
 	}
 
-	desc := &Description{
-		descriptionFile: &file,
-
-		Scripts: make(map[string][]*ScriptLine),
-	}
+	desc.Scripts = make(map[string][]*ScriptLine)
+	desc.Handlers = []string{}
+	desc.Languages = []language.Code{}
 
 	if err := desc.checkExistingScript(startScriptName); err != nil {
 		return nil, err
@@ -71,9 +87,7 @@ func ParseDescription(data []byte) (*Description, error) {
 		return nil, err
 	}
 
-	desc.descriptionFile = nil
-
-	return desc, nil
+	return &desc, nil
 }
 
 func (d *Description) checkExistingScript(name string) error {
@@ -87,13 +101,13 @@ func (d *Description) checkExistingScript(name string) error {
 }
 
 func (d *Description) findStringsLanguages() {
-	languages := map[Language]struct{}{}
+	languages := map[language.Code]struct{}{}
 	for _, langValue := range d.FileStrings {
 		for lang := range langValue {
 			languages[lang] = struct{}{}
 		}
 	}
-	d.Languages = make([]Language, 0, len(languages))
+	d.Languages = make([]language.Code, 0, len(languages))
 	for lang := range languages {
 		d.Languages = append(d.Languages, lang)
 	}
@@ -124,6 +138,8 @@ func (d *Description) parseRawScriptLine(rawLine interface{}) (*ScriptLine, erro
 			return nil, errors.New("invald handler length")
 		}
 		for handlerName, handlerAttributes := range handler {
+			d.Handlers = append(d.Handlers, handlerName)
+
 			props, err := d.parseHandlerProps(handlerAttributes)
 			if err != nil {
 				return nil, fmt.Errorf("handler '%s': %s", handlerName, err)
@@ -139,9 +155,9 @@ func (d *Description) parseRawScriptLine(rawLine interface{}) (*ScriptLine, erro
 	return nil, errors.New("invalid handler")
 }
 
-func (d *Description) parseHandlerProps(handlerAttributes interface{}) (map[Language]HandlerProps, error) {
+func (d *Description) parseHandlerProps(handlerAttributes interface{}) (map[language.Code]HandlerProps, error) {
 	if handlerAttributes == nil {
-		langProps := make(map[Language]HandlerProps)
+		langProps := make(map[language.Code]HandlerProps)
 		for _, lang := range d.Languages {
 			langProps[lang] = make(HandlerProps)
 		}
@@ -149,7 +165,7 @@ func (d *Description) parseHandlerProps(handlerAttributes interface{}) (map[Lang
 	}
 
 	if values, ok := handlerAttributes.(map[string]interface{}); ok {
-		langProps := make(map[Language]HandlerProps)
+		langProps := make(map[language.Code]HandlerProps)
 
 		for _, lang := range d.Languages {
 			props := make(HandlerProps)
