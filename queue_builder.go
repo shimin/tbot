@@ -27,9 +27,9 @@ func (b *QueueBuilder) WithHandler(handler QueueHandler) *QueueBuilder {
 func (b *QueueBuilder) Start() (*Queue, error) {
 	switch {
 	case b.q.storage == nil:
-		return nil, errors.New("QueueStorage is no set")
+		return nil, errors.New("queue.storage is no set")
 	case b.q.handler == nil:
-		return nil, errors.New("QueueHandler is no set")
+		return nil, errors.New("queue.handler is no set")
 	}
 	return b.q, b.q.fetchUpdates()
 }

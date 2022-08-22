@@ -53,17 +53,17 @@ func (b *PollerBuilder) WithHandler(handler PollerHandler) *PollerBuilder {
 func (b *PollerBuilder) Start() (*Poller, error) {
 	switch {
 	case b.p.client == nil:
-		return nil, errors.New("tbot.Client is no set")
+		return nil, errors.New("poller.Client is no set")
 	case b.p.storage == nil:
-		return nil, errors.New("PollerStorage is no set")
+		return nil, errors.New("poller.Storage is no set")
 	case b.p.handler == nil:
-		return nil, errors.New("PollerHandler is no set")
+		return nil, errors.New("poller.Handler is no set")
 	case b.p.pollLimit == 0:
-		return nil, errors.New("poller.pollLimit is no set")
+		return nil, errors.New("poller.PollLimit is no set")
 	case b.p.pollTimeout < 0:
-		return nil, errors.New("poller.pollTimeout is negative")
+		return nil, errors.New("poller.PollTimeout is negative")
 	case b.p.failTimeout < 0:
-		return nil, errors.New("poller.failTimeout is negative")
+		return nil, errors.New("poller.FailTimeout is negative")
 	}
 	return b.p, b.p.start()
 }

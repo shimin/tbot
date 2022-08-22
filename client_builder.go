@@ -6,39 +6,39 @@ import (
 )
 
 func NewClient() *ClientBuilder {
-	return &ClientBuilder{client: &Client{
+	return &ClientBuilder{c: &Client{
 		http:     http.DefaultClient,
 		endPoint: "https://api.telegram.org",
 	}}
 }
 
 type ClientBuilder struct {
-	client *Client
+	c *Client
 }
 
 func (b *ClientBuilder) WithHTTPClient(client *http.Client) *ClientBuilder {
-	b.client.http = client
+	b.c.http = client
 	return b
 }
 
 func (b *ClientBuilder) WithEndPoint(endPoint string) *ClientBuilder {
-	b.client.endPoint = endPoint
+	b.c.endPoint = endPoint
 	return b
 }
 
 func (b *ClientBuilder) WithAccessToken(accessToken string) *ClientBuilder {
-	b.client.accessToken = accessToken
+	b.c.accessToken = accessToken
 	return b
 }
 
 func (b *ClientBuilder) Build() (*Client, error) {
 	switch {
-	case b.client.http == nil:
-		return nil, errors.New("http.Client is no set")
-	case b.client.endPoint == "":
-		return nil, errors.New("tg.EndPoint is no set")
-	case b.client.accessToken == "":
-		return nil, errors.New("tg.AccessToken is no set")
+	case b.c.http == nil:
+		return nil, errors.New("client.HttpClient is no set")
+	case b.c.endPoint == "":
+		return nil, errors.New("client.EndPoint is no set")
+	case b.c.accessToken == "":
+		return nil, errors.New("client.AccessToken is no set")
 	}
-	return b.client, nil
+	return b.c, nil
 }
