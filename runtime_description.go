@@ -49,10 +49,10 @@ func (d *Description) HasLanguage(code language.Code) bool {
 }
 
 type ScriptLine struct {
-	IsScript     bool
-	ScriptName   string
-	HandlerName  string
-	HandlerProps map[language.Code]HandlerProps
+	IsScript      bool
+	ScriptName    string
+	HandlerName   string
+	HandlerParams map[language.Code]HandlerParams
 }
 
 func ParseDescription(data []byte) (*Description, error) {
@@ -140,14 +140,14 @@ func (d *Description) parseRawScriptLine(rawLine interface{}) (*ScriptLine, erro
 		for handlerName, handlerAttributes := range handler {
 			d.Handlers = append(d.Handlers, handlerName)
 
-			props, err := d.parseHandlerProps(handlerAttributes)
+			props, err := d.parseHandlerParams(handlerAttributes)
 			if err != nil {
 				return nil, fmt.Errorf("handler '%s': %s", handlerName, err)
 			}
 			line := &ScriptLine{
-				IsScript:     false,
-				HandlerName:  handlerName,
-				HandlerProps: props,
+				IsScript:      false,
+				HandlerName:   handlerName,
+				HandlerParams: props,
 			}
 			return line, nil
 		}
@@ -155,20 +155,20 @@ func (d *Description) parseRawScriptLine(rawLine interface{}) (*ScriptLine, erro
 	return nil, errors.New("invalid handler")
 }
 
-func (d *Description) parseHandlerProps(handlerAttributes interface{}) (map[language.Code]HandlerProps, error) {
+func (d *Description) parseHandlerParams(handlerAttributes interface{}) (map[language.Code]HandlerParams, error) {
 	if handlerAttributes == nil {
-		langProps := make(map[language.Code]HandlerProps)
+		langProps := make(map[language.Code]HandlerParams)
 		for _, lang := range d.Languages {
-			langProps[lang] = make(HandlerProps)
+			langProps[lang] = make(HandlerParams)
 		}
 		return langProps, nil
 	}
 
 	if values, ok := handlerAttributes.(map[string]interface{}); ok {
-		langProps := make(map[language.Code]HandlerProps)
+		langProps := make(map[language.Code]HandlerParams)
 
 		for _, lang := range d.Languages {
-			props := make(HandlerProps)
+			props := make(HandlerParams)
 
 			for key, iVal := range values {
 				val := fmt.Sprint(iVal)

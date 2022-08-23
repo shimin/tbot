@@ -3,6 +3,7 @@ package tbot
 import (
 	"encoding/json"
 	"fmt"
+	"time"
 )
 
 type Context struct {
@@ -11,8 +12,18 @@ type Context struct {
 	Cursor *Cursor
 	Update *Update
 
+	Params HandlerParams
+
 	nextLine   bool
 	nextScript string
+}
+
+func (ctx *Context) Param(key string) string {
+	return ctx.Params[key]
+}
+
+func (ctx *Context) ParamDuration(key string) (time.Duration, error) {
+	return time.ParseDuration(ctx.Params[key])
 }
 
 func (ctx *Context) Next() error {

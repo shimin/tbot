@@ -6,9 +6,9 @@ import (
 	"gitlab.com/tehidev/tbot/language"
 )
 
-type Handler func(ctx *Context, props HandlerProps) error
+type Handler func(ctx *Context) error
 
-type HandlerProps map[string]string
+type HandlerParams map[string]string
 
 type Runtime struct {
 	desc *Description
@@ -83,16 +83,16 @@ func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
 		return err
 	}
 
+	handler := r.handlers[line.HandlerName]
+
 	ctx := &Context{
 		runtime: r,
 		Cursor:  cursor,
 		Update:  update,
+		Params:  line.HandlerParams[cursor.Language],
 	}
 
-	handler := r.handlers[line.HandlerName]
-	handlerProps := line.HandlerProps[cursor.Language]
-
-	if err := handler(ctx, handlerProps); err != nil {
+	if err := handler(ctx); err != nil {
 		return err
 	}
 
