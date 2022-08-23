@@ -43,7 +43,6 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 	}
 	if cursor == nil {
 		cursor = &Cursor{
-			OnUpdate:    true,
 			UserID:      user.ID,
 			Language:    user.LanguageCode,
 			ScriptName:  startScriptName,
@@ -87,9 +86,7 @@ func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
 	ctx := &Context{
 		runtime: r,
 		Cursor:  cursor,
-	}
-	if cursor.OnUpdate {
-		ctx.Update = update
+		Update:  update,
 	}
 
 	handler := r.handlers[line.HandlerName]
@@ -104,7 +101,6 @@ func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
 		if cursor.ScriptLine < len(lines) {
 			line = lines[cursor.ScriptLine]
 
-			cursor.OnUpdate = false
 			cursor.HandlerName = line.HandlerName
 
 			if err := r.storage.PutCursor(cursor); err != nil {
@@ -127,7 +123,6 @@ func (r *Runtime) moveToDefaultScript(cursor *Cursor, update *Update) error {
 }
 
 func (r *Runtime) moveToScript(scriptName string, cursor *Cursor, update *Update) error {
-	cursor.OnUpdate = update != nil
 	cursor.ScriptName = scriptName
 	cursor.ScriptLine = 0
 	cursor.HandlerName = ""
