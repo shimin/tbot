@@ -44,7 +44,7 @@ func TestQueue(t *testing.T) {
 		}
 	}()
 
-	time.Sleep(time.Second * 2000)
+	time.Sleep(time.Minute * 10)
 }
 
 func newTestQueueHandler() tbot.QueueHandler {
