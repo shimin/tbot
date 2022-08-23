@@ -39,6 +39,10 @@ func (ctx *Context) Jump(scriptName string) error {
 	return nil
 }
 
+func (ctx *Context) JumpParam(scriptParamName string) error {
+	return ctx.Jump(ctx.Param(scriptParamName))
+}
+
 func (ctx *Context) GetData(key string) ([]byte, error) {
 	return ctx.runtime.storage.GetData(ctx.Cursor.UserID, key)
 }

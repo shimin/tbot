@@ -123,7 +123,7 @@ func TestClient(t *testing.T) {
 			case "delete":
 				err = client.DeleteMessage(&tbot.RequestDeleteMessage{
 					ChatID:    u.Message.Chat.ID,
-					MessageID: u.Message.MessageID,
+					MessageID: u.Message.ID,
 				})
 				check(err)
 			default:

@@ -146,7 +146,7 @@ type Chat struct {
 // This object represents a message
 type Message struct {
 	// Unique message identifier inside this chat
-	MessageID int64 `json:"message_id"`
+	ID int64 `json:"message_id"`
 	// Optional. Sender of the message; empty for messages sent to channels.
 	// For backward compatibility, the field contains a fake sender user in non-channel chats, if the message was sent on behalf of a chat.
 	From *User `json:"from,omitempty"`
