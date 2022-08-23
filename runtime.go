@@ -30,25 +30,18 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 	}
 	if cursor == nil {
 		cursor = &Cursor{
-			ByUpdate:    true,
+			OnUpdate:    true,
 			UserID:      user.ID,
 			Language:    user.LanguageCode,
 			ScriptName:  startScriptName,
 			ScriptLine:  0,
 			HandlerName: "",
 		}
-		if err = r.storage.PutCursor(user.ID, cursor); err != nil {
-			return err
-		}
 	}
-	return r.serveCursor(user.ID, cursor, update)
+	return r.serveCursor(cursor, update)
 }
 
-func (r *Runtime) serveCursor(userID int64, cursor *Cursor, update *Update) error {
-	if !r.desc.HasLanguage(cursor.Language) {
-		cursor.Language = r.defaultLanguage
-	}
-
+func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
 	var line *ScriptLine
 
 	lines, valid := r.desc.Scripts[cursor.ScriptName]
@@ -62,64 +55,75 @@ func (r *Runtime) serveCursor(userID int64, cursor *Cursor, update *Update) erro
 		}
 	}
 	if !valid {
-		return r.moveToDefaultScript(userID, cursor, update)
+		return r.moveToDefaultScript(cursor, update)
 	}
 
 	if line.IsScript {
-		return r.moveToScript(line.ScriptName, userID, cursor, update)
+		return r.moveToScript(line.ScriptName, cursor, update)
+	}
+
+	if !r.desc.HasLanguage(cursor.Language) {
+		cursor.Language = r.defaultLanguage
+	}
+	cursor.HandlerName = line.HandlerName
+
+	if err := r.storage.PutCursor(cursor); err != nil {
+		return err
 	}
 
 	ctx := &Context{
 		runtime: r,
 		Cursor:  cursor,
 	}
-	if cursor.ByUpdate {
+	if cursor.OnUpdate {
 		ctx.Update = update
 	}
 
 	handler := r.handlers[line.HandlerName]
-	handlerProps := line.HandlerProps[ctx.Cursor.Language]
+	handlerProps := line.HandlerProps[cursor.Language]
 
-	err := handler(ctx, handlerProps)
-	if err != nil {
+	if err := handler(ctx, handlerProps); err != nil {
 		return err
 	}
 
 	if ctx.nextLine {
-		ctx.Cursor.ScriptLine++
-		if ctx.Cursor.ScriptLine < len(lines) {
-			line = lines[ctx.Cursor.ScriptLine]
+		cursor.ScriptLine++
+		if cursor.ScriptLine < len(lines) {
+			line = lines[cursor.ScriptLine]
 
-			cursor.ByUpdate = false
+			cursor.OnUpdate = false
 			cursor.HandlerName = line.HandlerName
 
-			if err := r.storage.PutCursor(userID, cursor); err != nil {
+			if err := r.storage.PutCursor(cursor); err != nil {
 				return err
 			}
-			return r.serveCursor(userID, cursor, nil)
+			return r.serveCursor(cursor, nil)
 		}
-		return r.moveToDefaultScript(userID, cursor, nil)
+		return r.moveToDefaultScript(cursor, nil)
 	}
 
 	if ctx.nextScript != "" {
-		return r.moveToScript(ctx.nextScript, userID, cursor, nil)
+		return r.moveToScript(ctx.nextScript, cursor, nil)
 	}
 
 	return nil
 }
 
-func (r *Runtime) moveToDefaultScript(userID int64, cursor *Cursor, update *Update) error {
-	return r.moveToScript(defaultScriptName, userID, cursor, update)
+func (r *Runtime) moveToDefaultScript(cursor *Cursor, update *Update) error {
+	return r.moveToScript(defaultScriptName, cursor, update)
 }
 
-func (r *Runtime) moveToScript(scriptName string, userID int64, cursor *Cursor, update *Update) error {
-	cursor.ByUpdate = update != nil
+func (r *Runtime) moveToScript(scriptName string, cursor *Cursor, update *Update) error {
+	cursor.OnUpdate = update != nil
 	cursor.ScriptName = scriptName
 	cursor.ScriptLine = 0
 	cursor.HandlerName = ""
 
-	if err := r.storage.PutCursor(userID, cursor); err != nil {
-		return err
+	if update == nil {
+		if err := r.storage.PutCursor(cursor); err != nil {
+			return err
+		}
 	}
-	return r.serveCursor(userID, cursor, update)
+
+	return r.serveCursor(cursor, update)
 }

@@ -4,7 +4,7 @@ import "strconv"
 
 type RuntimeStorage interface {
 	GetCursor(userID int64) (*Cursor, error)
-	PutCursor(userID int64, cursor *Cursor) error
+	PutCursor(cursor *Cursor) error
 
 	GetData(userID int64, key string) ([]byte, error)
 	PutData(userID int64, key string, data []byte) error
@@ -27,8 +27,8 @@ func (s *runtimeMemoryStorage) GetCursor(userID int64) (*Cursor, error) {
 	return s.cursors[userID], nil
 }
 
-func (s *runtimeMemoryStorage) PutCursor(userID int64, cursor *Cursor) error {
-	s.cursors[userID] = cursor
+func (s *runtimeMemoryStorage) PutCursor(cursor *Cursor) error {
+	s.cursors[cursor.UserID] = cursor
 	return nil
 }
 
