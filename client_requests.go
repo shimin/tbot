@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"mime/multipart"
 	"strconv"
+
+	"gitlab.com/tehidev/tbot/language"
 )
 
 // Use this method to send invoices. On success, the sent Message is returned.
@@ -733,7 +735,7 @@ type RequestSetMyCommands struct {
 	Scope *BotCommandScope `json:"scope,omitempty"`
 	// Optional. A two-letter ISO 639-1 language code.
 	// If empty, commands will be applied to all users from the given scope, for whose language there are no dedicated commands
-	LanguageCode string `json:"language_code,omitempty"`
+	LanguageCode language.Code `json:"language_code,omitempty"`
 }
 
 // Use this method to delete the list of the bot's commands for the given scope and user language.
@@ -743,7 +745,7 @@ type RequestDeleteMyCommands struct {
 	Scope *BotCommandScope `json:"scope,omitempty"`
 	// Optional. A two-letter ISO 639-1 language code.
 	// If empty, commands will be applied to all users from the given scope, for whose language there are no dedicated commands
-	LanguageCode string `json:"language_code,omitempty"`
+	LanguageCode language.Code `json:"language_code,omitempty"`
 }
 
 // Use this method to get the current list of the bot's commands for the given scope and user language.
@@ -752,5 +754,5 @@ type RequestGetMyCommands struct {
 	// Optional. A JSON-serialized object, describing scope of users. Defaults to BotCommandScopeDefault.
 	Scope *BotCommandScope `json:"scope,omitempty"`
 	// Optional. A two-letter ISO 639-1 language code or an empty string
-	LanguageCode string `json:"language_code,omitempty"`
+	LanguageCode language.Code `json:"language_code,omitempty"`
 }
