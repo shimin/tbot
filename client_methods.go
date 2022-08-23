@@ -176,6 +176,15 @@ func (c *Client) DeleteMyCommands(req *RequestDeleteMyCommands) error {
 	return c.Do("deleteMyCommands", req, nil)
 }
 
+func (c *Client) DeleteUserCommands(userID int64) error {
+	return c.DeleteMyCommands(&RequestDeleteMyCommands{
+		Scope: &BotCommandScope{
+			Type:   BotCommandScopeTypeDefault,
+			UserID: userID,
+		},
+	})
+}
+
 func (c *Client) GetMyCommands(req *RequestGetMyCommands) ([]*BotCommand, error) {
 	var res []*BotCommand
 	return res, c.Do("getMyCommands", req, &res)
