@@ -1,6 +1,10 @@
 package tbot
 
-import "gitlab.com/tehidev/tbot/language"
+import (
+	"sync"
+
+	"gitlab.com/tehidev/tbot/language"
+)
 
 type Handler func(ctx *Context, props HandlerProps) error
 
@@ -16,6 +20,12 @@ type Runtime struct {
 	printError func(error)
 
 	handlers map[string]Handler
+
+	wg sync.WaitGroup
+}
+
+func (r *Runtime) Wait() {
+	r.wg.Wait()
 }
 
 func (r *Runtime) OnTBotError(err error) {
@@ -23,6 +33,9 @@ func (r *Runtime) OnTBotError(err error) {
 }
 
 func (r *Runtime) ServeUpdate(update *Update) error {
+	r.wg.Add(1)
+	defer r.wg.Done()
+
 	user := update.FromUser()
 	cursor, err := r.storage.GetCursor(user.ID)
 	if err != nil {
