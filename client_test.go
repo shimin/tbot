@@ -31,7 +31,7 @@ func TestClient(t *testing.T) {
 			Limit:   100,
 			Timeout: 10,
 		})
-		check(err)
+		assert.NoError(t, err)
 
 		for _, u := range updates {
 			if u.UpdateID > offset {
@@ -46,99 +46,75 @@ func TestClient(t *testing.T) {
 
 			switch u.Message.Text {
 			case "board":
-				_, err = client.SendMessage(&tbot.RequestSendMessage{
-					ChatID: u.Message.Chat.ID,
-					Text:   "Держи keyboard",
-					ReplyMarkup: tbot.ReplyKeyboardMarkup{
-						Keyboard: [][]*tbot.KeyboardButton{
+				_, err = client.SendMessage(u.Message.Chat.ID, &tbot.RequestSendMessage{
+					Text: "Держи keyboard",
+					ReplyMarkup: tbot.ReplyKeyboardMarkup{Keyboard: [][]*tbot.KeyboardButton{
+						{
 							{
-								{
-									Text: "enter to google base",
-									WebApp: &tbot.WebAppInfo{
-										URL: "https://google.com",
-									},
+								Text: "enter to google base",
+								WebApp: &tbot.WebAppInfo{
+									URL: "https://google.com",
 								},
 							},
 						},
-					},
+					}},
 				})
-				check(err)
+				assert.NoError(t, err)
 			case "menu":
-				_, err = client.SendMessage(&tbot.RequestSendMessage{
-					ChatID: u.Message.Chat.ID,
-					Text:   "Держи кнопка-меню",
-					ReplyMarkup: tbot.InlineKeyboardMarkup{
-						InlineKeyboard: [][]*tbot.InlineKeyboardButton{
+				_, err = client.SendMessage(u.Message.Chat.ID, &tbot.RequestSendMessage{
+					Text: "Держи кнопка-меню",
+					ReplyMarkup: tbot.InlineKeyboardMarkup{InlineKeyboard: [][]*tbot.InlineKeyboardButton{
+						{
 							{
-								{
-									Text: "enter to google app",
-									WebApp: &tbot.WebAppInfo{
-										URL: "https://www.google.am/search?q=kek&source=lnms&tbm=isch",
-									},
+								Text: "enter to google app",
+								WebApp: &tbot.WebAppInfo{
+									URL: "https://www.google.am/search?q=kek&source=lnms&tbm=isch",
 								},
 							},
 						},
-					},
+					}},
 				})
-				check(err)
+				assert.NoError(t, err)
 			case "off":
-				err = client.SetChatMenuButton(&tbot.RequestSetChatMenuButton{
-					ChatID: u.Message.Chat.ID,
-				})
-				check(err)
-				_, err = client.SendMessage(&tbot.RequestSendMessage{
-					ChatID: u.Message.Chat.ID,
-					Text:   "off",
+				err = client.SetChatMenuButton(u.Message.Chat.ID, nil)
+				assert.NoError(t, err)
+				_, err = client.SendMessage(u.Message.Chat.ID, &tbot.RequestSendMessage{
+					Text: "off",
 					ReplyMarkup: tbot.ReplyKeyboardRemove{
 						RemoveKeyboard: true,
 					},
 				})
-				check(err)
+				assert.NoError(t, err)
 			case "on":
-				err = client.SetChatMenuButton(&tbot.RequestSetChatMenuButton{
-					ChatID: u.Message.Chat.ID,
-					MenuButton: &tbot.MenuButton{
-						Type: tbot.MenuButtonWebApp,
-						Text: "Enter to yandex app",
-						WebApp: &tbot.WebAppInfo{
-							URL: "https://ya.ru",
-						},
+				err = client.SetChatMenuButton(u.Message.Chat.ID, &tbot.MenuButton{
+					Type: tbot.MenuButtonWebApp,
+					Text: "Enter to yandex app",
+					WebApp: &tbot.WebAppInfo{
+						URL: "https://ya.ru",
 					},
 				})
-				check(err)
+				assert.NoError(t, err)
 			case "photo":
-				_, err = client.SendPhoto(&tbot.RequestSendPhoto{
-					ChatID:  u.Message.Chat.ID,
+				_, err = client.SendPhoto(u.Message.Chat.ID, &tbot.RequestSendPhoto{
 					Caption: "take photo!",
 					Photo:   tbot.NewFileURL("https://photolemur.com/uploads/blog/unnamed.jpg"),
 				})
-				check(err)
+				assert.NoError(t, err)
 			case "file":
-				_, err = client.SendDocument(&tbot.RequestSendDocument{
-					ChatID:   u.Message.Chat.ID,
+				_, err = client.SendDocument(u.Message.Chat.ID, &tbot.RequestSendDocument{
 					Caption:  "take file!",
 					Document: tbot.NewFile("README.md", fileData),
 				})
-				check(err)
+				assert.NoError(t, err)
 			case "delete":
-				err = client.DeleteMessage(&tbot.RequestDeleteMessage{
-					ChatID:    u.Message.Chat.ID,
-					MessageID: u.Message.ID,
-				})
-				check(err)
+				err = client.DeleteMessage(u.Message.Chat.ID, u.Message.ID)
+				assert.NoError(t, err)
 			default:
-				_, err = client.SendMessage(&tbot.RequestSendMessage{
-					ChatID: u.Message.Chat.ID,
-					Text:   u.Message.Text,
+				_, err = client.SendMessage(u.Message.Chat.ID, &tbot.RequestSendMessage{
+					Text: u.Message.Text,
 				})
-				check(err)
+				assert.NoError(t, err)
 			}
 		}
-	}
-}
-
-func check(err error) {
-	if err != nil {
-		panic(err)
 	}
 }

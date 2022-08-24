@@ -30,8 +30,6 @@ func TestRuntime(t *testing.T) {
 	}
 
 	runtime, err := tbot.NewRuntime().
-		// WithStorage()
-		// WithDescriptionData([]byte("yaml file data"))
 		WithDescriptionFile("runtime_test_script.yml").
 		WithDefaultLanguage(language.English).
 		WithErrorHandler(errorHandler).
@@ -63,11 +61,7 @@ func TestRuntime(t *testing.T) {
 
 func handlerPrintingStatus(client *tbot.Client) tbot.Handler {
 	return func(ctx *tbot.Context) error {
-		err := client.SendChatAction(&tbot.RequestSendChatAction{
-			ChatID: ctx.Cursor.UserID,
-			Action: tbot.ChatActionTyping,
-		})
-		if err != nil {
+		if err := client.SendChatAction(ctx.Cursor.UserID, tbot.ChatActionTyping); err != nil {
 			return err
 		}
 		dur, err := ctx.ParamDuration("delay")
@@ -82,10 +76,7 @@ func handlerPrintingStatus(client *tbot.Client) tbot.Handler {
 
 func handlerSendMessage(client *tbot.Client) tbot.Handler {
 	return func(ctx *tbot.Context) error {
-		_, err := client.SendMessage(&tbot.RequestSendMessage{
-			ChatID: ctx.Cursor.UserID,
-			Text:   ctx.Param("text"),
-		})
+		_, err := client.SendMessageText(ctx.Cursor.UserID, ctx.Param("text"))
 		if err != nil {
 			return err
 		}
@@ -114,13 +105,10 @@ func handlerSelectUserLanguage(client *tbot.Client) tbot.Handler {
 		}
 
 		if ctx.Update != nil && ctx.Update.CallbackQuery != nil {
-			client.SendCallbackQueryAnswer(&tbot.RequestCallbackQueryAnswer{
-				CallbackQueryID: ctx.Update.CallbackQuery.ID,
-			})
+			client.SendCallbackQueryAnswer(ctx.Update.CallbackQuery.ID, nil)
 
 			if lastMsgID, err := ctx.GetInt64(lastMsgKey); err == nil {
-				client.EditMessageReplyMarkup(&tbot.RequestEditMessageReplyMarkup{
-					ChatID:      ctx.Cursor.UserID,
+				client.EditMessageReplyMarkup(ctx.Cursor.UserID, &tbot.RequestEditMessageReplyMarkup{
 					MessageID:   lastMsgID,
 					ReplyMarkup: getMarkup(ctx.Update.CallbackQuery.Data),
 				})
@@ -137,16 +125,11 @@ func handlerSelectUserLanguage(client *tbot.Client) tbot.Handler {
 			}
 		}
 
-		err := client.DeleteUserCommands(&tbot.RequestDeleteMyCommands{Scope: &tbot.BotCommandScope{
-			UserID: ctx.Cursor.UserID,
-			Type:   tbot.BotCommandScopeTypeChat,
-		}})
-		if err != nil {
+		if err := client.DeleteChatCommands(ctx.Cursor.UserID); err != nil {
 			return err
 		}
 
-		msg, err := client.SendMessage(&tbot.RequestSendMessage{
-			ChatID:      ctx.Cursor.UserID,
+		msg, err := client.SendMessage(ctx.Cursor.UserID, &tbot.RequestSendMessage{
 			Text:        ctx.Param("text"),
 			ReplyMarkup: getMarkup(""),
 		})
@@ -166,10 +149,7 @@ func handlerEnterNumber(client *tbot.Client) tbot.Handler {
 		if ctx.Update != nil && ctx.Update.Message != nil {
 			number, err := strconv.Atoi(ctx.Update.Message.Text)
 			if err != nil {
-				_, err = client.SendMessage(&tbot.RequestSendMessage{
-					ChatID: ctx.Cursor.UserID,
-					Text:   ctx.Param("err_text"),
-				})
+				_, err = client.SendMessageText(ctx.Cursor.UserID, ctx.Param("err_text"))
 				return err
 			}
 
@@ -179,18 +159,11 @@ func handlerEnterNumber(client *tbot.Client) tbot.Handler {
 			return ctx.Next()
 		}
 
-		err := client.DeleteUserCommands(&tbot.RequestDeleteMyCommands{Scope: &tbot.BotCommandScope{
-			UserID: ctx.Cursor.UserID,
-			Type:   tbot.BotCommandScopeTypeChat,
-		}})
-		if err != nil {
+		if err := client.DeleteChatCommands(ctx.Cursor.UserID); err != nil {
 			return err
 		}
 
-		_, err = client.SendMessage(&tbot.RequestSendMessage{
-			ChatID: ctx.Cursor.UserID,
-			Text:   ctx.Param("text"),
-		})
+		_, err := client.SendMessageText(ctx.Cursor.UserID, ctx.Param("text"))
 		return err
 	}
 }
@@ -223,9 +196,8 @@ func handlerPrintResult(client *tbot.Client) tbot.Handler {
 			result = number1 / number2
 		}
 
-		_, err = client.SendMessage(&tbot.RequestSendMessage{
-			ChatID: ctx.Cursor.UserID,
-			Text:   fmt.Sprintf("%s: %d", ctx.Param("result_text"), result),
+		_, err = client.SendMessage(ctx.Cursor.UserID, &tbot.RequestSendMessage{
+			Text: fmt.Sprintf("%s: %d", ctx.Param("result_text"), result),
 		})
 		if err != nil {
 			return err
@@ -263,9 +235,7 @@ func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
 	return func(ctx *tbot.Context) error {
 		if ctx.Update != nil {
 			if query := ctx.Update.CallbackQuery; query != nil {
-				client.SendCallbackQueryAnswer(&tbot.RequestCallbackQueryAnswer{
-					CallbackQueryID: query.ID,
-				})
+				client.SendCallbackQueryAnswer(query.ID, nil)
 
 				switch query.Data {
 				case "+", "-", "*", "/":
@@ -274,8 +244,7 @@ func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
 					}
 
 					if lastMsgID, err := ctx.GetInt64(lastListenMsgKey); err == nil {
-						client.EditMessageReplyMarkup(&tbot.RequestEditMessageReplyMarkup{
-							ChatID:      ctx.Cursor.UserID,
+						client.EditMessageReplyMarkup(ctx.Cursor.UserID, &tbot.RequestEditMessageReplyMarkup{
 							MessageID:   lastMsgID,
 							ReplyMarkup: getMarkup(query.Data),
 						})
@@ -292,17 +261,13 @@ func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
 				case ctx.Param("cmd_language"):
 					return ctx.JumpParam("on_language")
 				default:
-					client.SendMessage(&tbot.RequestSendMessage{
-						ChatID: ctx.Cursor.UserID,
-						Text:   fmt.Sprintf("'%s' ?", msg.Text),
-					})
+					client.SendMessageText(ctx.Cursor.UserID, fmt.Sprintf("'%s' ?", msg.Text))
 				}
 			}
 			return nil
 		}
 
-		msg, err := client.SendMessage(&tbot.RequestSendMessage{
-			ChatID:      ctx.Cursor.UserID,
+		msg, err := client.SendMessage(ctx.Cursor.UserID, &tbot.RequestSendMessage{
 			Text:        ctx.Param("msg_text"),
 			ReplyMarkup: getMarkup(""),
 		})
@@ -328,12 +293,9 @@ func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
 			return err
 		}
 
-		err = client.SetChatMenuButton(&tbot.RequestSetChatMenuButton{
-			ChatID: ctx.Cursor.UserID,
-			MenuButton: &tbot.MenuButton{
-				Type: tbot.MenuButtonCommands,
-				Text: ctx.Param("cmd_btn_text"),
-			},
+		err = client.SetChatMenuButton(ctx.Cursor.UserID, &tbot.MenuButton{
+			Type: tbot.MenuButtonCommands,
+			Text: ctx.Param("cmd_btn_text"),
 		})
 		return err
 	}
