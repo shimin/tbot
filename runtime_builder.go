@@ -24,6 +24,8 @@ func NewRuntime() *RuntimeBuilder {
 			log.Println(err)
 		},
 		handlers: make(map[string]Handler),
+
+		mx: newMultiMutex(),
 	}}
 }
 

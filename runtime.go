@@ -22,6 +22,7 @@ type Runtime struct {
 	handlers map[string]Handler
 
 	wg sync.WaitGroup
+	mx *multiMutex
 }
 
 func (r *Runtime) Wait() {
@@ -32,11 +33,31 @@ func (r *Runtime) OnTBotError(err error) {
 	r.printError(err)
 }
 
+func (r *Runtime) Call(userID int64, scriptName string) error {
+	defer r.mx.Lock(userID)()
+
+	cursor, err := r.storage.GetCursor(userID)
+	if err != nil {
+		return err
+	}
+	if cursor == nil {
+		cursor = &Cursor{UserID: userID}
+	}
+
+	cursor.ScriptName = scriptName
+	cursor.ScriptLine = 0
+	cursor.HandlerName = ""
+
+	return r.storage.PutCursor(cursor)
+}
+
 func (r *Runtime) ServeUpdate(update *Update) error {
 	r.wg.Add(1)
 	defer r.wg.Done()
 
 	user := update.FromUser()
+	defer r.mx.Lock(user.ID)()
+
 	cursor, err := r.storage.GetCursor(user.ID)
 	if err != nil {
 		return err
