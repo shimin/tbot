@@ -1,7 +1,6 @@
 package tbot
 
 import (
-	"errors"
 	"io"
 	"sync"
 )
@@ -10,8 +9,6 @@ type QueueHandler interface {
 	ServeUpdate(*Update) error
 	OnTBotError(error)
 }
-
-var errNoUpdates = errors.New("no updates")
 
 type Queue struct {
 	storage QueueStorage
@@ -90,7 +87,7 @@ func (q *Queue) receiveUpdates(userID int64) {
 			return
 		default:
 			if err := q.receiveUpdate(userID); err != nil {
-				if err != errNoUpdates {
+				if err != errQueueNoUpdates {
 					q.OnTBotError(err)
 				}
 				return
@@ -105,7 +102,7 @@ func (q *Queue) receiveUpdate(userID int64) error {
 		return err
 	}
 	if update == nil {
-		return errNoUpdates
+		return errQueueNoUpdates
 	}
 
 	if err = q.handler.ServeUpdate(update); err != nil {

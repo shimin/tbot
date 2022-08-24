@@ -43,7 +43,10 @@ func (c *Client) Do(method string, src, dst interface{}) (err error) {
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return fmt.Errorf("status: %d", res.StatusCode)
+		return &ErrStatusCode{
+			Code:   res.StatusCode,
+			Method: method,
+		}
 	}
 
 	data, err := ioutil.ReadAll(res.Body)
