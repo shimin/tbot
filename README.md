@@ -168,10 +168,13 @@ func main() {
 	check(err)
 
 	// your implementation PollerStorage:
+	//
 	// - GetLastPollUpdate() (int64, error)
 	// - PutLastPollUpdate(id int64)
+	//
 	// we are recommended using RedisDB
 	// by default used in-memory storage
+	//
 	storage := newStorage()
 
 	handler := new(testPollerHandler)
@@ -222,12 +225,15 @@ func main() {
 	check(err)
 
 	// your implementation QueueStorage:
+	//
 	// - PeekUpdates() ([]*Update, error)
 	// - PeekUpdate(userId int64) (*Update, error)
 	// - PopUpdate(userId int64, u *Update) error
 	// - PushUpdate(userID int64, u *Update) error
+	//
 	// we are recommended using any Relation DB or Message Queuing Manager
 	// by default used in-memory storage
+	//
 	storage := newStorage()
 
 	handler := new(testQueueHandler)
@@ -291,16 +297,30 @@ func main() {
 		Build()
 	check(err)
 
-	errHandler := func(err error) {
-		log.Println("tg", err)
+	errorHandler := func(err error) {
+		log.Println("bot error", err)
 	}
 
+	// your implementation RuntimeStorage:
+	//
+	// - GetCursor(userID int64) (*Cursor, error)
+	// - PutCursor(cursor *Cursor) error
+	//
+	// - GetData(userID int64, key string) ([]byte, error)
+	// - PutData(userID int64, key string, data []byte) error
+	// - DelData(userID int64, key string) error
+	//
+	// we are recommended using RedisDB
+	// by default used in-memory storage
+	//
+	storage := newStorage()
+
 	runtime, err := tbot.NewRuntime().
-		// WithStorage()
-		// WithDescriptionData([]byte("yaml file data"))
+		// WithStorage(storage).
+		// WithDescriptionData([]byte("yaml file data")).
 		WithDescriptionFile("runtime_test_script.yml").
 		WithDefaultLanguage(language.English).
-		WithErrorHandler(errHandler).
+		WithErrorHandler(errorHandler).
 		WithHandler("printing_status", handlerPrintingStatus(client)).
 		WithHandler("send_message", handlerSendMessage(client)).
 		WithHandler("select_user_language", handlerSelectUserLanguage(client)).

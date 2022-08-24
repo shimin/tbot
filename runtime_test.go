@@ -25,8 +25,8 @@ func TestRuntime(t *testing.T) {
 		Build()
 	assert.NoError(t, err)
 
-	errHandler := func(err error) {
-		log.Println("tg", err)
+	errorHandler := func(err error) {
+		log.Println("bot error", err)
 	}
 
 	runtime, err := tbot.NewRuntime().
@@ -34,7 +34,7 @@ func TestRuntime(t *testing.T) {
 		// WithDescriptionData([]byte("yaml file data"))
 		WithDescriptionFile("runtime_test_script.yml").
 		WithDefaultLanguage(language.English).
-		WithErrorHandler(errHandler).
+		WithErrorHandler(errorHandler).
 		WithHandler("printing_status", handlerPrintingStatus(client)).
 		WithHandler("send_message", handlerSendMessage(client)).
 		WithHandler("select_user_language", handlerSelectUserLanguage(client)).

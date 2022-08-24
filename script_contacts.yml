@@ -1,0 +1,79 @@
+scripts:
+  default:
+    - listen
+  start:
+    - select_and_save_language:
+        text: Select language
+        ru_text: 🇷🇺 RU
+        en_text: 🇺🇸 EN
+    - print_welcome
+  print_welcome:
+    - send_message:
+        text: $welcome_text_1
+    - printing_status:
+        delay: 2s
+    - send_message:
+        text: $welcome_text_2
+    - listen
+  listen:
+    - set_commands_and_listen:
+        on_start: start
+        on_language: start
+        on_contacts: show_all_contacts
+        on_find_contact: find_contacts
+        cmd_btn_text: $commands_btn_text
+        cmd_start: /start
+        cmd_start_desc: $commands_desc_start
+        cmd_language: /language
+        cmd_language_desc: $commands_desc_language
+        cmd_contacts: /contacts
+        cmd_contacts_desc: $commands_desc_contacts
+  show_all_contacts:
+    - print_contacts_with_pagination:
+        on_detail: show_detail_contact
+    - listen
+  show_detail_contact:
+    - print_detail_contact:
+        on_update: update_contact
+        on_delete: delete_contact
+    - listen
+  find_contacts:
+    - print_found_contacts:
+    - listen
+  update_contact:
+    - update_contact_confirm:
+        new_tags_text: $new_tags_text
+    - listen
+  delete_contact:
+    - delete_contact_confirm:
+        question_text: $delete_question_text
+    - listen
+
+strings:
+  welcome_text_1:
+    en: |
+      Hello!
+      I'm a PushContact bot. 🤖
+    ru: |
+      Здравствуйте!
+      Я бот PushContact. 🤖
+  welcome_text_2:
+    en: Wait for you commands...
+    ru: Ожидаю твоих комманд...
+  commands_btn_text:
+    en: Menu
+    ru: Меню
+  commands_desc_start:
+    en: Restart
+    ru: Начать с начала
+  commands_desc_language:
+    en: Change language
+  commands_desc_contacts:
+    en: Show all contacts
+    ru: Показать все контакты
+  new_tags_text:
+    en: Set new tags
+    ru: Задайте новые теги
+  delete_question_text:
+    en: Delete contact?
+    ru: Удалить контакт?
