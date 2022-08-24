@@ -17,18 +17,18 @@ func TestQueue(t *testing.T) {
 		t.SkipNow()
 	}
 
-	handler := newTestQueueHandler()
+	client, err := tbot.NewClient().
+		WithAccessToken(accessToken).
+		Build()
+	assert.NoError(t, err)
+
+	handler := new(testQueueHandler)
 
 	queue, err := tbot.NewQueue().
 		WithHandler(handler).
 		Start()
 	assert.NoError(t, err)
 	defer queue.Stop()
-
-	client, err := tbot.NewClient().
-		WithAccessToken(accessToken).
-		Build()
-	assert.NoError(t, err)
 
 	poller, err := tbot.NewPoller().
 		WithClient(client).
@@ -47,12 +47,7 @@ func TestQueue(t *testing.T) {
 	time.Sleep(time.Minute * 10)
 }
 
-func newTestQueueHandler() tbot.QueueHandler {
-	return new(testQueueHandler)
-}
-
-type testQueueHandler struct {
-}
+type testQueueHandler struct{}
 
 func (q *testQueueHandler) ServeUpdate(u *tbot.Update) error {
 	fmt.Printf("queue.ServeUpdate user(%d) text(%s)\n", u.FromUser().ID, u.Message.Text)

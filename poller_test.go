@@ -22,7 +22,7 @@ func TestPoller(t *testing.T) {
 		Build()
 	assert.NoError(t, err)
 
-	handler := newTestPollerHandler()
+	handler := new(testPollerHandler)
 
 	poller, err := tbot.NewPoller().
 		WithClient(client).
@@ -34,12 +34,7 @@ func TestPoller(t *testing.T) {
 	time.Sleep(time.Second * 20)
 }
 
-func newTestPollerHandler() tbot.PollerHandler {
-	return new(testPollerHandler)
-}
-
-type testPollerHandler struct {
-}
+type testPollerHandler struct{}
 
 func (p *testPollerHandler) ServeUpdate(u *tbot.Update) error {
 	fmt.Println("poller.ServeUpdate", u.Message.Text)

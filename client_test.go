@@ -21,7 +21,7 @@ func TestClient(t *testing.T) {
 		Build()
 	assert.NoError(t, err)
 
-	fileData, err := ioutil.ReadFile("go.mod")
+	fileData, err := ioutil.ReadFile("README.md")
 	assert.NoError(t, err)
 
 	var offset int64 = 497141835
@@ -117,7 +117,7 @@ func TestClient(t *testing.T) {
 				_, err = client.SendDocument(&tbot.RequestSendDocument{
 					ChatID:   u.Message.Chat.ID,
 					Caption:  "take file!",
-					Document: tbot.NewFile("go.mod", fileData),
+					Document: tbot.NewFile("README.md", fileData),
 				})
 				check(err)
 			case "delete":

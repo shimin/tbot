@@ -1,4 +1,4 @@
-# test calculator
+# test calculator example
 
 scripts:
   default: # started on fail
@@ -7,7 +7,7 @@ scripts:
     - send_message:
         text: $welcome_text
     - printing_status:
-        delay: 2s
+        delay: 1s
     - select_language
   select_language:
     - select_user_language:
@@ -19,7 +19,7 @@ scripts:
     - send_message:
         text: $instruction_text
     - printing_status:
-        delay: 2s
+        delay: 1s
     - listen
   listen:
     - set_commands_and_listen:
