@@ -137,7 +137,11 @@ func handlerSelectUserLanguage(client *tbot.Client) tbot.Handler {
 			}
 		}
 
-		if err := client.DeleteUserCommands(ctx.Cursor.UserID); err != nil {
+		err := client.DeleteUserCommands(&tbot.RequestDeleteMyCommands{Scope: &tbot.BotCommandScope{
+			UserID: ctx.Cursor.UserID,
+			Type:   tbot.BotCommandScopeTypeChat,
+		}})
+		if err != nil {
 			return err
 		}
 
@@ -175,11 +179,15 @@ func handlerEnterNumber(client *tbot.Client) tbot.Handler {
 			return ctx.Next()
 		}
 
-		if err := client.DeleteUserCommands(ctx.Cursor.UserID); err != nil {
+		err := client.DeleteUserCommands(&tbot.RequestDeleteMyCommands{Scope: &tbot.BotCommandScope{
+			UserID: ctx.Cursor.UserID,
+			Type:   tbot.BotCommandScopeTypeChat,
+		}})
+		if err != nil {
 			return err
 		}
 
-		_, err := client.SendMessage(&tbot.RequestSendMessage{
+		_, err = client.SendMessage(&tbot.RequestSendMessage{
 			ChatID: ctx.Cursor.UserID,
 			Text:   ctx.Param("text"),
 		})
