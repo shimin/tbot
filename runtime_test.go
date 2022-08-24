@@ -181,11 +181,38 @@ func handlerSendMessage(client *tbot.Client) tbot.Handler {
 }
 
 func handlerSelectUserLanguage(client *tbot.Client) tbot.Handler {
+	const lastMsgKey = "last_language_msg_id"
+
 	return func(ctx *tbot.Context) error {
+		getMarkup := func(markUpdated string) *tbot.InlineKeyboardMarkup {
+			markup := &tbot.InlineKeyboardMarkup{InlineKeyboard: [][]*tbot.InlineKeyboardButton{{
+				{Text: ctx.Param("en_text"), CallbackData: "en"},
+				{Text: ctx.Param("ru_text"), CallbackData: "ru"},
+			}}}
+			for _, line := range markup.InlineKeyboard {
+				for _, col := range line {
+					if col.CallbackData == markUpdated {
+						col.Text = "✅ " + col.Text
+						break
+					}
+				}
+			}
+			return markup
+		}
+
 		if ctx.Update != nil && ctx.Update.CallbackQuery != nil {
 			client.SendCallbackQueryAnswer(&tbot.RequestCallbackQueryAnswer{
 				CallbackQueryID: ctx.Update.CallbackQuery.ID,
 			})
+
+			var lastMsgID int64
+			if ctx.GetJSON(lastMsgKey, &lastMsgID) == nil {
+				client.EditMessageReplyMarkup(&tbot.RequestEditMessageReplyMarkup{
+					ChatID:      ctx.Cursor.UserID,
+					MessageID:   lastMsgID,
+					ReplyMarkup: getMarkup(ctx.Update.CallbackQuery.Data),
+				})
+			}
 
 			switch ctx.Update.CallbackQuery.Data {
 			case "ru":
@@ -202,17 +229,19 @@ func handlerSelectUserLanguage(client *tbot.Client) tbot.Handler {
 			return err
 		}
 
-		_, err := client.SendMessage(&tbot.RequestSendMessage{
-			ChatID: ctx.Cursor.UserID,
-			Text:   ctx.Param("text"),
-			ReplyMarkup: tbot.InlineKeyboardMarkup{InlineKeyboard: [][]tbot.InlineKeyboardButton{
-				{
-					{Text: ctx.Param("en_text"), CallbackData: "en"},
-					{Text: ctx.Param("ru_text"), CallbackData: "ru"},
-				},
-			}},
+		msg, err := client.SendMessage(&tbot.RequestSendMessage{
+			ChatID:      ctx.Cursor.UserID,
+			Text:        ctx.Param("text"),
+			ReplyMarkup: getMarkup(""),
 		})
-		return err
+		if err != nil {
+			return err
+		}
+		if err = ctx.SetJSON(lastMsgKey, msg.ID); err != nil {
+			return err
+		}
+
+		return nil
 	}
 }
 
@@ -288,7 +317,7 @@ func handlerPrintResult(client *tbot.Client) tbot.Handler {
 
 func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
 	getMarkup := func(markUpdated string) *tbot.InlineKeyboardMarkup {
-		markup := &tbot.InlineKeyboardMarkup{InlineKeyboard: [][]tbot.InlineKeyboardButton{
+		markup := &tbot.InlineKeyboardMarkup{InlineKeyboard: [][]*tbot.InlineKeyboardButton{
 			{
 				{Text: "+", CallbackData: "+"},
 				{Text: "-", CallbackData: "-"},
@@ -326,12 +355,11 @@ func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
 
 					var lastMsgID int64
 					if ctx.GetJSON(lastListenMsgKey, &lastMsgID) == nil {
-						_, err := client.EditMessageReplyMarkup(&tbot.RequestEditMessageReplyMarkup{
+						client.EditMessageReplyMarkup(&tbot.RequestEditMessageReplyMarkup{
 							ChatID:      ctx.Cursor.UserID,
 							MessageID:   lastMsgID,
 							ReplyMarkup: getMarkup(query.Data),
 						})
-						fmt.Println(ctx.Cursor.UserID, lastMsgID, err)
 					}
 
 					return ctx.JumpParam("on_input_numbers")
