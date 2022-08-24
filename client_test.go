@@ -50,9 +50,9 @@ func TestClient(t *testing.T) {
 					ChatID: u.Message.Chat.ID,
 					Text:   "Держи keyboard",
 					ReplyMarkup: tbot.ReplyKeyboardMarkup{
-						Keyboard: [][]tbot.KeyboardButton{
+						Keyboard: [][]*tbot.KeyboardButton{
 							{
-								tbot.KeyboardButton{
+								{
 									Text: "enter to google base",
 									WebApp: &tbot.WebAppInfo{
 										URL: "https://google.com",
@@ -68,9 +68,9 @@ func TestClient(t *testing.T) {
 					ChatID: u.Message.Chat.ID,
 					Text:   "Держи кнопка-меню",
 					ReplyMarkup: tbot.InlineKeyboardMarkup{
-						InlineKeyboard: [][]tbot.InlineKeyboardButton{
+						InlineKeyboard: [][]*tbot.InlineKeyboardButton{
 							{
-								tbot.InlineKeyboardButton{
+								{
 									Text: "enter to google app",
 									WebApp: &tbot.WebAppInfo{
 										URL: "https://www.google.am/search?q=kek&source=lnms&tbm=isch",

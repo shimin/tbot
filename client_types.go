@@ -689,7 +689,7 @@ type ReplyMarkup interface {
 // This object represents a custom keyboard with reply options (see Introduction to bots for details and examples)
 type ReplyKeyboardMarkup struct {
 	// Array of button rows, each represented by an Array of KeyboardButton objects
-	Keyboard [][]KeyboardButton `json:"keyboard,omitempty"`
+	Keyboard [][]*KeyboardButton `json:"keyboard,omitempty"`
 	// Optional. Requests clients to resize the keyboard vertically for optimal fit (e.g., make the keyboard smaller if there are just two rows of buttons).
 	// Defaults to false, in which case the custom keyboard is always of the same height as the app's standard keyboard.
 	ResizeKeyboard bool `json:"resize_keyboard,omitempty"`
@@ -776,7 +776,7 @@ func (ForceReply) IsMarkup() {}
 // This object represents an inline keyboard that appears right next to the message it belongs to
 type InlineKeyboardMarkup struct {
 	// Array of button rows, each represented by an Array of InlineKeyboardButton objects
-	InlineKeyboard [][]InlineKeyboardButton `json:"inline_keyboard"`
+	InlineKeyboard [][]*InlineKeyboardButton `json:"inline_keyboard"`
 }
 
 func (InlineKeyboardMarkup) IsMarkup() {}
