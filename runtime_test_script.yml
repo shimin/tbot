@@ -1,0 +1,94 @@
+# test calculator
+
+scripts:
+  default: # started on fail
+    - listen
+  start: # main entrypoint
+    - send_message:
+        text: $welcome_text
+    - printing_status:
+        delay: 2s
+    - select_language
+  select_language:
+    - select_user_language:
+        text: $select_language_text
+        ru_text: 🇷🇺 RU
+        en_text: 🇺🇸 EN
+    - print_instruction
+  print_instruction:
+    - send_message:
+        text: $instruction_text
+    - printing_status:
+        delay: 2s
+    - listen
+  listen:
+    - set_commands_and_listen:
+        on_start: start
+        on_language: select_language
+        on_instruction: print_instruction
+        on_input_numbers: input_numbers
+        msg_text: $listen_msg_text
+        cmd_btn_text: $commands_btn_text
+        cmd_start: /start
+        cmd_start_desc: $commands_desc_start
+        cmd_instruction: /instruction
+        cmd_instruction_desc: $commands_desc_instruction
+        cmd_language: /language
+        cmd_language_desc: $commands_desc_language
+  input_numbers:
+    - enter_number:
+        store_to: number_first
+        text: $input_number_text_1
+        err_text: $input_number_err_text
+    - enter_number:
+        store_to: number_second
+        text: $input_number_text_2
+        err_text: $input_number_err_text
+    - print_result:
+        result_text: $result_text
+        where_1: number_first
+        where_2: number_second
+    - printing_status:
+        delay: 2s
+    - listen
+
+strings:
+  welcome_text:
+    en: |
+      Hello!
+      I'm a Calculator bot. 🤖
+    ru: |
+      Здравствуйте!
+      Я бот Калькулятор. 🤖
+  select_language_text:
+    en: Select language
+    ru: Выберите язык
+  instruction_text:
+    en: You type two numbers. We are will calculate result
+    ru: Вы просто вводите два числа, а мы вычисляем результат
+  commands_btn_text:
+    en: Menu
+    ru: Меню
+  commands_desc_start:
+    en: Restart
+    ru: Начать с начала
+  commands_desc_instruction:
+    en: Instruction
+    ru: Инструкция
+  commands_desc_language:
+    en: Change language
+  input_number_err_text:
+    en: Wrong number
+    ru: Неверное число
+  input_number_text_1:
+    en: Enter first number
+    ru: Введите первое число
+  input_number_text_2:
+    en: Enter second number
+    ru: Введите второе число
+  result_text:
+    en: 'Result'
+    ru: 'Результат'
+  listen_msg_text:
+    en: Select action
+    ru: Выберите действие
