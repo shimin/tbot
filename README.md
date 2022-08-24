@@ -404,8 +404,7 @@ func handlerSelectUserLanguage(client *tbot.Client) tbot.Handler {
                 CallbackQueryID: ctx.Update.CallbackQuery.ID,
             })
 
-            var lastMsgID int64
-            if ctx.GetJSON(lastMsgKey, &lastMsgID) == nil {
+            if lastMsgID, err := ctx.GetInt64(lastMsgKey); err == nil {
                 client.EditMessageReplyMarkup(&tbot.RequestEditMessageReplyMarkup{
                     ChatID:      ctx.Cursor.UserID,
                     MessageID:   lastMsgID,
@@ -436,7 +435,7 @@ func handlerSelectUserLanguage(client *tbot.Client) tbot.Handler {
         if err != nil {
             return err
         }
-        if err = ctx.SetJSON(lastMsgKey, msg.ID); err != nil {
+        if err = ctx.SetInt64(lastMsgKey, msg.ID); err != nil {
             return err
         }
 
@@ -552,8 +551,7 @@ func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
                         return err
                     }
 
-                    var lastMsgID int64
-                    if ctx.GetJSON(lastListenMsgKey, &lastMsgID) == nil {
+                    if lastMsgID, err := ctx.GetInt64(lastListenMsgKey); err == nil {
                         client.EditMessageReplyMarkup(&tbot.RequestEditMessageReplyMarkup{
                             ChatID:      ctx.Cursor.UserID,
                             MessageID:   lastMsgID,
@@ -589,7 +587,7 @@ func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
         if err != nil {
             return err
         }
-        if err = ctx.SetJSON(lastListenMsgKey, msg.ID); err != nil {
+        if err = ctx.SetInt64(lastListenMsgKey, msg.ID); err != nil {
             return err
         }
 
