@@ -3,6 +3,7 @@ package tbot
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"time"
 )
 
@@ -61,6 +62,19 @@ func (ctx *Context) GetString(key string) (string, error) {
 
 func (ctx *Context) SetString(key string, value string) error {
 	return ctx.runtime.storage.PutData(ctx.Cursor.UserID, key, []byte(value))
+}
+
+func (ctx *Context) GetInt64(key string) (int64, error) {
+	s, err := ctx.GetString(key)
+	if err != nil {
+		return 0, err
+	}
+	return strconv.ParseInt(s, 10, 64)
+}
+
+func (ctx *Context) SetInt64(key string, value int64) error {
+	s := strconv.FormatInt(value, 10)
+	return ctx.SetString(key, s)
 }
 
 func (ctx *Context) GetJSON(key string, dst interface{}) error {
