@@ -6,8 +6,8 @@ scripts:
   start: # main entrypoint
     - send_message:
         text: $welcome_text
-    - printing_status:
-        delay: 1s
+    - typing_status:
+        timeout: 1s
     - select_language
   select_language:
     - select_user_language:
@@ -18,8 +18,8 @@ scripts:
   print_instruction:
     - send_message:
         text: $instruction_text
-    - printing_status:
-        delay: 1s
+    - typing_status:
+        timeout: 1s
     - listen
   listen:
     - set_commands_and_listen:
@@ -48,8 +48,8 @@ scripts:
         result_text: $result_text
         where_1: number_first
         where_2: number_second
-    - printing_status:
-        delay: 2s
+    - typing_status:
+        timeout: 2s
     - listen
 
 strings:

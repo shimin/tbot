@@ -33,7 +33,7 @@ func TestRuntime(t *testing.T) {
 		WithDescriptionFile("runtime_test_script.yml").
 		WithDefaultLanguage(language.English).
 		WithErrorHandler(errorHandler).
-		WithHandler("printing_status", handlerPrintingStatus(client)).
+		WithHandler("typing_status", handlerTypingStatus(client)).
 		WithHandler("send_message", handlerSendMessage(client)).
 		WithHandler("select_user_language", handlerSelectUserLanguage(client)).
 		WithHandler("set_commands_and_listen", handlerSetCommandsAndListen(client)).
@@ -59,12 +59,16 @@ func TestRuntime(t *testing.T) {
 	time.Sleep(time.Minute * 10)
 }
 
-func handlerPrintingStatus(client *tbot.Client) tbot.Handler {
+func handlerTypingStatus(client *tbot.Client) tbot.Handler {
 	return func(ctx *tbot.Context) error {
-		if err := client.SendChatAction(ctx.Cursor.UserID, tbot.ChatActionTyping); err != nil {
+		err := client.SendChatAction(&tbot.RequestSendChatAction{
+			ChatID: ctx.ChatID,
+			Action: tbot.ChatActionTyping,
+		})
+		if err != nil {
 			return err
 		}
-		dur, err := ctx.ParamDuration("delay")
+		dur, err := ctx.ParamDuration("timeout")
 		if err != nil {
 			return err
 		}
@@ -76,7 +80,10 @@ func handlerPrintingStatus(client *tbot.Client) tbot.Handler {
 
 func handlerSendMessage(client *tbot.Client) tbot.Handler {
 	return func(ctx *tbot.Context) error {
-		_, err := client.SendMessageText(ctx.Cursor.UserID, ctx.Param("text"))
+		_, err := client.SendMessage(&tbot.RequestSendMessage{
+			ChatID: ctx.ChatID,
+			Text:   ctx.Param("text"),
+		})
 		if err != nil {
 			return err
 		}
@@ -88,56 +95,49 @@ func handlerSelectUserLanguage(client *tbot.Client) tbot.Handler {
 	const lastMsgKey = "last_language_msg_id"
 
 	return func(ctx *tbot.Context) error {
-		getMarkup := func(markUpdated string) *tbot.InlineKeyboardMarkup {
-			markup := &tbot.InlineKeyboardMarkup{InlineKeyboard: [][]*tbot.InlineKeyboardButton{{
+		getMarkup := func() *tbot.InlineKeyboardMarkup {
+			return &tbot.InlineKeyboardMarkup{InlineKeyboard: [][]*tbot.InlineKeyboardButton{{
 				{Text: ctx.Param("en_text"), CallbackData: "en"},
 				{Text: ctx.Param("ru_text"), CallbackData: "ru"},
 			}}}
-			for _, line := range markup.InlineKeyboard {
-				for _, col := range line {
-					if col.CallbackData == markUpdated {
-						col.Text = "✅ " + col.Text
-						break
-					}
-				}
-			}
-			return markup
 		}
 
-		if ctx.Update != nil && ctx.Update.CallbackQuery != nil {
-			client.SendCallbackQueryAnswer(ctx.Update.CallbackQuery.ID, nil)
+		if ctx.Update == nil {
+			if err := deleteChatCommands(client, ctx); err != nil {
+				return err
+			}
+			msg, err := client.SendMessage(&tbot.RequestSendMessage{
+				ChatID:      ctx.ChatID,
+				Text:        ctx.Param("text"),
+				ReplyMarkup: getMarkup(),
+			})
+			if err != nil {
+				return err
+			}
+			return ctx.SetInt64(lastMsgKey, msg.ID)
+		}
+
+		if q := ctx.Update.CallbackQuery; q != nil {
+			client.SendEasyCallbackQueryAnswer(q)
 
 			if lastMsgID, err := ctx.GetInt64(lastMsgKey); err == nil {
-				client.EditMessageReplyMarkup(ctx.Cursor.UserID, &tbot.RequestEditMessageReplyMarkup{
-					MessageID:   lastMsgID,
-					ReplyMarkup: getMarkup(ctx.Update.CallbackQuery.Data),
+				client.EditMessageReplyMarkup(&tbot.RequestEditMessageReplyMarkup{
+					ChatID:    ctx.ChatID,
+					MessageID: lastMsgID,
+					ReplyMarkup: getMarkup().UpdateText(q.Data, func(oldText string) (newText string) {
+						return "✅ " + oldText
+					}),
 				})
 			}
 
-			switch ctx.Update.CallbackQuery.Data {
+			switch q.Data {
 			case "ru":
 				ctx.Cursor.Language = language.Russian
 				return ctx.Next()
 			case "en":
 				ctx.Cursor.Language = language.English
 				return ctx.Next()
-			default:
 			}
-		}
-
-		if err := client.DeleteChatCommands(ctx.Cursor.UserID); err != nil {
-			return err
-		}
-
-		msg, err := client.SendMessage(ctx.Cursor.UserID, &tbot.RequestSendMessage{
-			Text:        ctx.Param("text"),
-			ReplyMarkup: getMarkup(""),
-		})
-		if err != nil {
-			return err
-		}
-		if err = ctx.SetInt64(lastMsgKey, msg.ID); err != nil {
-			return err
 		}
 
 		return nil
@@ -146,25 +146,31 @@ func handlerSelectUserLanguage(client *tbot.Client) tbot.Handler {
 
 func handlerEnterNumber(client *tbot.Client) tbot.Handler {
 	return func(ctx *tbot.Context) error {
-		if ctx.Update != nil && ctx.Update.Message != nil {
-			number, err := strconv.Atoi(ctx.Update.Message.Text)
-			if err != nil {
-				_, err = client.SendMessageText(ctx.Cursor.UserID, ctx.Param("err_text"))
+		if ctx.Update == nil {
+			if err := deleteChatCommands(client, ctx); err != nil {
 				return err
 			}
-
+			_, err := client.SendMessage(&tbot.RequestSendMessage{
+				ChatID: ctx.ChatID,
+				Text:   ctx.Param("text"),
+			})
+			return err
+		}
+		if ctx.Update.Message != nil {
+			number, err := strconv.Atoi(ctx.Update.Message.Text)
+			if err != nil {
+				_, err = client.SendMessage(&tbot.RequestSendMessage{
+					ChatID: ctx.ChatID,
+					Text:   ctx.Param("err_text"),
+				})
+				return err
+			}
 			if err = ctx.SetJSON(ctx.Param("store_to"), number); err != nil {
 				return err
 			}
 			return ctx.Next()
 		}
-
-		if err := client.DeleteChatCommands(ctx.Cursor.UserID); err != nil {
-			return err
-		}
-
-		_, err := client.SendMessageText(ctx.Cursor.UserID, ctx.Param("text"))
-		return err
+		return nil
 	}
 }
 
@@ -196,8 +202,9 @@ func handlerPrintResult(client *tbot.Client) tbot.Handler {
 			result = number1 / number2
 		}
 
-		_, err = client.SendMessage(ctx.Cursor.UserID, &tbot.RequestSendMessage{
-			Text: fmt.Sprintf("%s: %d", ctx.Param("result_text"), result),
+		_, err = client.SendMessage(&tbot.RequestSendMessage{
+			ChatID: ctx.ChatID,
+			Text:   fmt.Sprintf("%s: %d", ctx.Param("result_text"), result),
 		})
 		if err != nil {
 			return err
@@ -208,8 +215,8 @@ func handlerPrintResult(client *tbot.Client) tbot.Handler {
 }
 
 func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
-	getMarkup := func(markUpdated string) *tbot.InlineKeyboardMarkup {
-		markup := &tbot.InlineKeyboardMarkup{InlineKeyboard: [][]*tbot.InlineKeyboardButton{
+	getMarkup := func() *tbot.InlineKeyboardMarkup {
+		return &tbot.InlineKeyboardMarkup{InlineKeyboard: [][]*tbot.InlineKeyboardButton{
 			{
 				{Text: "+", CallbackData: "+"},
 				{Text: "-", CallbackData: "-"},
@@ -219,78 +226,94 @@ func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
 				{Text: "/", CallbackData: "/"},
 			},
 		}}
-		for _, line := range markup.InlineKeyboard {
-			for _, col := range line {
-				if col.CallbackData == markUpdated {
-					col.Text = "✅ " + col.Text
-					break
-				}
-			}
-		}
-		return markup
 	}
 
 	const lastListenMsgKey = "last_listen_msg_id"
 
 	return func(ctx *tbot.Context) error {
-		if ctx.Update != nil {
-			if query := ctx.Update.CallbackQuery; query != nil {
-				client.SendCallbackQueryAnswer(query.ID, nil)
-
-				switch query.Data {
-				case "+", "-", "*", "/":
-					if err := ctx.SetString("action", query.Data); err != nil {
-						return err
-					}
-
-					if lastMsgID, err := ctx.GetInt64(lastListenMsgKey); err == nil {
-						client.EditMessageReplyMarkup(ctx.Cursor.UserID, &tbot.RequestEditMessageReplyMarkup{
-							MessageID:   lastMsgID,
-							ReplyMarkup: getMarkup(query.Data),
-						})
-					}
-
-					return ctx.JumpParam("on_input_numbers")
-				}
-			} else if msg := ctx.Update.Message; msg != nil {
-				switch msg.Text {
-				case ctx.Param("cmd_start"):
-					return ctx.JumpParam("on_start")
-				case ctx.Param("cmd_instruction"):
-					return ctx.JumpParam("on_instruction")
-				case ctx.Param("cmd_language"):
-					return ctx.JumpParam("on_language")
-				default:
-					client.SendMessageText(ctx.Cursor.UserID, fmt.Sprintf("'%s' ?", msg.Text))
-				}
+		if ctx.Update == nil {
+			msg, err := client.SendMessage(&tbot.RequestSendMessage{
+				ChatID:      ctx.ChatID,
+				Text:        ctx.Param("msg_text"),
+				ReplyMarkup: getMarkup(),
+			})
+			if err != nil {
+				return err
 			}
-			return nil
-		}
+			if err = ctx.SetInt64(lastListenMsgKey, msg.ID); err != nil {
+				return err
+			}
 
-		msg, err := client.SendMessage(ctx.Cursor.UserID, &tbot.RequestSendMessage{
-			Text:        ctx.Param("msg_text"),
-			ReplyMarkup: getMarkup(""),
-		})
-		if err != nil {
+			err = setChatCommands(client, ctx, []*tbot.BotCommand{
+				{Command: ctx.Param("cmd_start"), Description: ctx.Param("cmd_start_desc")},
+				{Command: ctx.Param("cmd_instruction"), Description: ctx.Param("cmd_instruction_desc")},
+				{Command: ctx.Param("cmd_language"), Description: ctx.Param("cmd_language_desc")},
+			})
+			if err != nil {
+				return err
+			}
+
+			err = client.SetChatMenuButton(&tbot.RequestSetChatMenuButton{
+				ChatID: ctx.ChatID,
+				MenuButton: &tbot.MenuButton{
+					Type: tbot.MenuButtonCommands,
+					Text: ctx.Param("cmd_btn_text"),
+				},
+			})
 			return err
 		}
-		if err = ctx.SetInt64(lastListenMsgKey, msg.ID); err != nil {
-			return err
-		}
 
-		err = client.SetChatCommands(ctx.Cursor.UserID, []*tbot.BotCommand{
-			{Command: ctx.Param("cmd_start"), Description: ctx.Param("cmd_start_desc")},
-			{Command: ctx.Param("cmd_instruction"), Description: ctx.Param("cmd_instruction_desc")},
-			{Command: ctx.Param("cmd_language"), Description: ctx.Param("cmd_language_desc")},
-		})
-		if err != nil {
-			return err
-		}
+		if q := ctx.Update.CallbackQuery; q != nil {
+			client.SendEasyCallbackQueryAnswer(q)
 
-		err = client.SetChatMenuButton(ctx.Cursor.UserID, &tbot.MenuButton{
-			Type: tbot.MenuButtonCommands,
-			Text: ctx.Param("cmd_btn_text"),
-		})
-		return err
+			switch q.Data {
+			case "+", "-", "*", "/":
+				if err := ctx.SetString("action", q.Data); err != nil {
+					return err
+				}
+				if lastMsgID, err := ctx.GetInt64(lastListenMsgKey); err == nil {
+					client.EditMessageReplyMarkup(&tbot.RequestEditMessageReplyMarkup{
+						ChatID:    ctx.ChatID,
+						MessageID: lastMsgID,
+						ReplyMarkup: getMarkup().UpdateText(q.Data, func(oldText string) (newText string) {
+							return "✅ " + oldText
+						}),
+					})
+				}
+				return ctx.JumpParam("on_input_numbers")
+			}
+		} else if msg := ctx.Update.Message; msg != nil {
+			switch msg.Text {
+			case ctx.Param("cmd_start"):
+				return ctx.JumpParam("on_start")
+			case ctx.Param("cmd_instruction"):
+				return ctx.JumpParam("on_instruction")
+			case ctx.Param("cmd_language"):
+				return ctx.JumpParam("on_language")
+			default:
+				client.SendMessage(&tbot.RequestSendMessage{
+					ChatID: ctx.ChatID,
+					Text:   fmt.Sprintf("'%s' ?", msg.Text),
+				})
+			}
+		}
+		return nil
 	}
+}
+
+func deleteChatCommands(client *tbot.Client, ctx *tbot.Context) error {
+	return client.DeleteCommands(&tbot.RequestDeleteCommands{Scope: &tbot.BotCommandScope{
+		ChatID: ctx.ChatID,
+		Type:   tbot.BotCommandScopeTypeChat,
+	}})
+}
+
+func setChatCommands(client *tbot.Client, ctx *tbot.Context, commands []*tbot.BotCommand) error {
+	return client.SetCommands(&tbot.RequestSetCommands{
+		Scope: &tbot.BotCommandScope{
+			ChatID: ctx.ChatID,
+			Type:   tbot.BotCommandScopeTypeChat,
+		},
+		Commands: commands,
+	})
 }

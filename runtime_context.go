@@ -8,11 +8,11 @@ import (
 )
 
 type Context struct {
+	*Cursor
+
 	runtime *Runtime
 
-	Cursor *Cursor
 	Update *Update
-
 	Params HandlerParams
 
 	nextLine   bool
@@ -45,15 +45,15 @@ func (ctx *Context) JumpParam(scriptParamName string) error {
 }
 
 func (ctx *Context) GetData(key string) ([]byte, error) {
-	return ctx.runtime.storage.GetData(ctx.Cursor.UserID, key)
+	return ctx.runtime.storage.GetData(ctx.Dialog, key)
 }
 
 func (ctx *Context) SetData(key string, data []byte) error {
-	return ctx.runtime.storage.PutData(ctx.Cursor.UserID, key, data)
+	return ctx.runtime.storage.PutData(ctx.Dialog, key, data)
 }
 
 func (ctx *Context) GetString(key string) (string, error) {
-	data, err := ctx.runtime.storage.GetData(ctx.Cursor.UserID, key)
+	data, err := ctx.runtime.storage.GetData(ctx.Dialog, key)
 	if data != nil {
 		return string(data), nil
 	}
@@ -61,7 +61,7 @@ func (ctx *Context) GetString(key string) (string, error) {
 }
 
 func (ctx *Context) SetString(key string, value string) error {
-	return ctx.runtime.storage.PutData(ctx.Cursor.UserID, key, []byte(value))
+	return ctx.runtime.storage.PutData(ctx.Dialog, key, []byte(value))
 }
 
 func (ctx *Context) GetInt64(key string) (int64, error) {
@@ -94,5 +94,5 @@ func (ctx *Context) SetJSON(key string, src interface{}) error {
 }
 
 func (ctx *Context) DelData(key string) error {
-	return ctx.runtime.storage.DelData(ctx.Cursor.UserID, key)
+	return ctx.runtime.storage.DelData(ctx.Dialog, key)
 }

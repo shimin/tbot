@@ -2,11 +2,6 @@ package tbot
 
 import "time"
 
-type PollerHandler interface {
-	ServeUpdate(*Update) error
-	OnTBotError(error)
-}
-
 type Poller struct {
 	done bool
 	stop chan struct{}
@@ -14,7 +9,7 @@ type Poller struct {
 	client *Client
 
 	storage PollerStorage
-	handler PollerHandler
+	handler BotHandler
 
 	pollLimit   int64
 	pollTimeout time.Duration
@@ -22,7 +17,7 @@ type Poller struct {
 }
 
 func (p *Poller) start() error {
-	lastUpdate, err := p.storage.GetLastPollUpdate()
+	lastUpdate, err := p.storage.GetLastUpdate()
 	if err != nil {
 		return err
 	}
@@ -63,7 +58,7 @@ func (p *Poller) startListenUpdates(lastUpdate int64) {
 			}
 			if u.UpdateID > lastUpdate {
 				lastUpdate = u.UpdateID
-				p.storage.PutLastPollUpdate(lastUpdate)
+				p.storage.PutLastUpdate(lastUpdate)
 			}
 		}
 	}

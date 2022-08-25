@@ -781,6 +781,17 @@ type InlineKeyboardMarkup struct {
 
 func (InlineKeyboardMarkup) IsMarkup() {}
 
+func (kb *InlineKeyboardMarkup) UpdateText(callbackData string, process func(oldText string) (newText string)) *InlineKeyboardMarkup {
+	for _, row := range kb.InlineKeyboard {
+		for _, col := range row {
+			if col.CallbackData == callbackData {
+				col.Text = process(col.Text)
+			}
+		}
+	}
+	return kb
+}
+
 // This object represents one button of an inline keyboard. You must use exactly one of the optional fields
 type InlineKeyboardButton struct {
 	// Label text on the button
@@ -1522,6 +1533,13 @@ type Update struct {
 	ChatMember *ChatMemberUpdated `json:"chat_member,omitempty"`
 	// Optional. A request to join the chat has been sent. The bot must have the can_invite_users administrator right in the chat to receive these updates.
 	ChatJoinRequest *ChatJoinRequest `json:"chat_join_request,omitempty"`
+}
+
+func (u *Update) Dialog() Dialog {
+	return Dialog{
+		ChatID: u.FromChat().ID,
+		UserID: u.FromUser().ID,
+	}
 }
 
 func (u *Update) FromUser() *User {

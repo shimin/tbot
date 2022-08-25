@@ -45,7 +45,7 @@ func (b *PollerBuilder) WithStorage(storage PollerStorage) *PollerBuilder {
 	return b
 }
 
-func (b *PollerBuilder) WithHandler(handler PollerHandler) *PollerBuilder {
+func (b *PollerBuilder) WithHandler(handler BotHandler) *PollerBuilder {
 	b.p.handler = handler
 	return b
 }

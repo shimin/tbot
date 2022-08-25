@@ -33,21 +33,21 @@ func (r *Runtime) OnTBotError(err error) {
 	r.printError(err)
 }
 
-func (r *Runtime) Call(userID int64, scriptName string) error {
+func (r *Runtime) Call(d Dialog, scriptName string) error {
 	r.wg.Add(1)
 	defer r.wg.Done()
 
-	defer r.mx.Lock(userID)()
+	defer r.mx.Lock(d)()
 
-	cursor, err := r.storage.GetCursor(userID)
+	cursor, err := r.storage.GetCursor(d)
 	if err != nil {
 		return &ErrRuntime{
 			Err:    err,
-			Cursor: &Cursor{UserID: userID, ScriptName: scriptName},
+			Cursor: &Cursor{Dialog: d, ScriptName: scriptName},
 		}
 	}
 	if cursor == nil {
-		cursor = &Cursor{UserID: userID}
+		cursor = &Cursor{Dialog: d}
 	}
 
 	cursor.ScriptName = scriptName
@@ -65,21 +65,21 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 	r.wg.Add(1)
 	defer r.wg.Done()
 
-	user := update.FromUser()
-	defer r.mx.Lock(user.ID)()
+	d := update.Dialog()
+	defer r.mx.Lock(d)()
 
-	cursor, err := r.storage.GetCursor(user.ID)
+	cursor, err := r.storage.GetCursor(d)
 	if err != nil {
 		return &ErrRuntime{
 			Err:    err,
 			Update: update,
-			Cursor: &Cursor{UserID: user.ID},
+			Cursor: &Cursor{Dialog: d},
 		}
 	}
 	if cursor == nil {
 		cursor = &Cursor{
-			UserID:      user.ID,
-			Language:    user.LanguageCode,
+			Dialog:      d,
+			Language:    update.FromUser().LanguageCode,
 			ScriptName:  startScriptName,
 			ScriptLine:  0,
 			HandlerName: "",

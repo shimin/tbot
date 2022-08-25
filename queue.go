@@ -5,16 +5,11 @@ import (
 	"sync"
 )
 
-type QueueHandler interface {
-	ServeUpdate(*Update) error
-	OnTBotError(error)
-}
-
 type Queue struct {
 	storage QueueStorage
-	handler QueueHandler
+	handler BotHandler
 
-	usersWorkers map[int64]struct{}
+	usersWorkers map[Dialog]struct{}
 
 	done chan struct{}
 
@@ -42,11 +37,11 @@ func (q *Queue) ServeUpdate(update *Update) error {
 	case <-q.done:
 		return io.ErrClosedPipe
 	default:
-		user := update.FromUser()
-		if err := q.storage.PushUpdate(user.ID, update); err != nil {
+		uc := update.Dialog()
+		if err := q.storage.PushUpdate(uc, update); err != nil {
 			return err
 		}
-		q.checkUpdate(user.ID)
+		q.checkUpdate(uc)
 		return nil
 	}
 }
@@ -57,27 +52,26 @@ func (q *Queue) fetchUpdates() error {
 		return err
 	}
 	for _, update := range updates {
-		user := update.FromUser()
-		q.checkUpdate(user.ID)
+		q.checkUpdate(update.Dialog())
 	}
 	return nil
 }
 
-func (q *Queue) checkUpdate(userID int64) {
+func (q *Queue) checkUpdate(uc Dialog) {
 	q.mx.Lock()
 	defer q.mx.Unlock()
-	if _, ok := q.usersWorkers[userID]; !ok {
+	if _, ok := q.usersWorkers[uc]; !ok {
 		q.wg.Add(1)
-		q.usersWorkers[userID] = struct{}{}
-		go q.receiveUpdates(userID)
+		q.usersWorkers[uc] = struct{}{}
+		go q.receiveUpdates(uc)
 	}
 }
 
-func (q *Queue) receiveUpdates(userID int64) {
+func (q *Queue) receiveUpdates(uc Dialog) {
 	defer q.wg.Done()
 	defer func() {
 		q.mx.Lock()
-		delete(q.usersWorkers, userID)
+		delete(q.usersWorkers, uc)
 		q.mx.Unlock()
 	}()
 
@@ -86,7 +80,7 @@ func (q *Queue) receiveUpdates(userID int64) {
 		case <-q.done:
 			return
 		default:
-			if err := q.receiveUpdate(userID); err != nil {
+			if err := q.receiveUpdate(uc); err != nil {
 				if err != errQueueNoUpdates {
 					q.OnTBotError(err)
 				}
@@ -96,8 +90,8 @@ func (q *Queue) receiveUpdates(userID int64) {
 	}
 }
 
-func (q *Queue) receiveUpdate(userID int64) error {
-	update, err := q.storage.PeekUpdate(userID)
+func (q *Queue) receiveUpdate(uc Dialog) error {
+	update, err := q.storage.PeekUpdate(uc)
 	if err != nil {
 		return err
 	}
@@ -109,7 +103,7 @@ func (q *Queue) receiveUpdate(userID int64) error {
 		return err
 	}
 
-	if err = q.storage.PopUpdate(userID, update); err != nil {
+	if err = q.storage.PopUpdate(uc); err != nil {
 		return err
 	}
 

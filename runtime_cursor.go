@@ -3,7 +3,7 @@ package tbot
 import "gitlab.com/tehidev/tbot/language"
 
 type Cursor struct {
-	UserID int64 `json:"userID"`
+	Dialog
 
 	Language language.Code `json:"language"`
 

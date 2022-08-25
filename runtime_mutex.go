@@ -4,22 +4,22 @@ import "sync"
 
 func newMultiMutex() *multiMutex {
 	return &multiMutex{
-		x: make(map[int64]*sync.Mutex),
+		x: make(map[Dialog]*sync.Mutex),
 	}
 }
 
 type multiMutex struct {
-	x  map[int64]*sync.Mutex
+	x  map[Dialog]*sync.Mutex
 	mx sync.Mutex
 }
 
-func (mm *multiMutex) Lock(value int64) (unlock func()) {
+func (mm *multiMutex) Lock(d Dialog) (unlock func()) {
 	mm.mx.Lock()
 
-	mx, ok := mm.x[value]
+	mx, ok := mm.x[d]
 	if !ok {
 		mx = new(sync.Mutex)
-		mm.x[value] = mx
+		mm.x[d] = mx
 	}
 
 	mm.mx.Unlock()
@@ -30,7 +30,7 @@ func (mm *multiMutex) Lock(value int64) (unlock func()) {
 		mx.Unlock()
 
 		mm.mx.Lock()
-		delete(mm.x, value)
+		delete(mm.x, d)
 		mm.mx.Unlock()
 	}
 

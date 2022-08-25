@@ -31,7 +31,7 @@ func TestPoller(t *testing.T) {
 	assert.NoError(t, err)
 	defer poller.Stop()
 
-	time.Sleep(time.Second * 20)
+	time.Sleep(time.Minute * 10)
 }
 
 type testPollerHandler struct{}

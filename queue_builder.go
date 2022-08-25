@@ -4,7 +4,7 @@ import "errors"
 
 func NewQueue() *QueueBuilder {
 	return &QueueBuilder{&Queue{
-		usersWorkers: make(map[int64]struct{}),
+		usersWorkers: make(map[Dialog]struct{}),
 		done:         make(chan struct{}),
 		storage:      newQueueMemoryStorage(),
 	}}
@@ -19,7 +19,7 @@ func (b *QueueBuilder) WithStorage(storage QueueStorage) *QueueBuilder {
 	return b
 }
 
-func (b *QueueBuilder) WithHandler(handler QueueHandler) *QueueBuilder {
+func (b *QueueBuilder) WithHandler(handler BotHandler) *QueueBuilder {
 	b.q.handler = handler
 	return b
 }

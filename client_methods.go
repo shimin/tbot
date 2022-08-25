@@ -7,60 +7,46 @@ func (c *Client) GetMe() (*User, error) {
 	return &res, c.Do("getMe", nil, &res)
 }
 
-func (c *Client) SendInvoice(chatID int64, req *RequestSendInvoice) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) SendInvoice(req *RequestSendInvoice) (*Message, error) {
 	var res Message
 	return &res, c.Do("sendInvoice", req, &res)
 }
 
-func (c *Client) SendMessage(chatID int64, req *RequestSendMessage) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) SendMessage(req *RequestSendMessage) (*Message, error) {
 	var res Message
 	return &res, c.Do("sendMessage", req, &res)
 }
 
-func (c *Client) SendMessageText(chatID int64, text string) (*Message, error) {
-	return c.SendMessage(chatID, &RequestSendMessage{
-		Text: text,
-	})
-}
-
-func (c *Client) ForwardMessage(chatID int64, req *RequestForwardMessage) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) ForwardMessage(req *RequestForwardMessage) (*Message, error) {
 	var res Message
 	return &res, c.Do("forwardMessage", req, &res)
 }
 
-func (c *Client) SendPhoto(chatID int64, req *RequestSendPhoto) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) SendPhoto(req *RequestSendPhoto) (*Message, error) {
 	// may be with files
 	var res Message
 	return &res, c.Do("sendPhoto", req, &res)
 }
 
-func (c *Client) SendAudio(chatID int64, req *RequestSendAudio) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) SendAudio(req *RequestSendAudio) (*Message, error) {
 	// may be with files
 	var res Message
 	return &res, c.Do("sendAudio", req, &res)
 }
 
-func (c *Client) SendDocument(chatID int64, req *RequestSendDocument) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) SendDocument(req *RequestSendDocument) (*Message, error) {
 	// may be with files
 	var res Message
 	return &res, c.Do("sendDocument", req, &res)
 }
 
-func (c *Client) SendVideo(chatID int64, req *RequestSendVideo) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) SendVideo(req *RequestSendVideo) (*Message, error) {
 	// may be with files
 	var res Message
 	return &res, c.Do("sendVideo", req, &res)
 }
 
-func (c *Client) SendMediaGroup(chatID int64, req *RequestSendMediaGroup) ([]*Message, error) {
-	req.ChatID = chatID
+func (c *Client) SendMediaGroup(req *RequestSendMediaGroup) ([]*Message, error) {
 	for _, item := range req.Media {
 		item.SetInputMediaType()
 	}
@@ -68,129 +54,94 @@ func (c *Client) SendMediaGroup(chatID int64, req *RequestSendMediaGroup) ([]*Me
 	return res, c.Do("sendMediaGroup", req, &res)
 }
 
-func (c *Client) SendLocation(chatID int64, req *RequestSendLocation) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) SendLocation(req *RequestSendLocation) (*Message, error) {
 	var res Message
 	return &res, c.Do("sendLocation", req, &res)
 }
 
-func (c *Client) EditMessageLiveLocation(chatID int64, req *RequestEditMessageLiveLocation) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) EditMessageLiveLocation(req *RequestEditMessageLiveLocation) (*Message, error) {
 	var res Message
 	return &res, c.Do("editMessageLiveLocation", req, &res)
 }
 
-func (c *Client) StopMessageLiveLocation(chatID int64, req *RequestStopMessageLiveLocation) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) StopMessageLiveLocation(req *RequestStopMessageLiveLocation) (*Message, error) {
 	var res Message
 	return &res, c.Do("stopMessageLiveLocation", req, &res)
 }
 
-func (c *Client) SendVenue(chatID int64, req *RequestSendVenue) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) SendVenue(req *RequestSendVenue) (*Message, error) {
 	var res Message
 	return &res, c.Do("sendVenue", req, &res)
 }
 
-func (c *Client) SendChatAction(chatID int64, action ChatAction) error {
-	req := &RequestSendChatAction{
-		ChatID: chatID,
-		Action: action,
-	}
+func (c *Client) SendChatAction(req *RequestSendChatAction) error {
 	return c.Do("sendChatAction", req, nil)
 }
 
-func (c *Client) GetFile(fileID string) (*File, error) {
-	req := &RequestGetFile{
-		FileID: fileID,
-	}
+func (c *Client) GetFile(req *RequestGetFile) (*File, error) {
 	var res File
 	return &res, c.Do("getFile", req, &res)
 }
 
-func (c *Client) GetFileLink(fileID string) (link string, err error) {
-	file, err := c.GetFile(fileID)
+func (c *Client) GetFileLink(req *RequestGetFile) (link string, err error) {
+	file, err := c.GetFile(req)
 	link = fmt.Sprintf("%s/file/bot%s/%s", c.endPoint, c.accessToken, file.FilePath)
 	return link, err
 }
 
-func (c *Client) PinChatMessage(chatID int64, req *RequestPinChatMessage) error {
-	req.ChatID = chatID
+func (c *Client) PinChatMessage(req *RequestPinChatMessage) error {
 	return c.Do("pinChatMessage", req, nil)
 }
 
-func (c *Client) UnpinChatMessage(chatID, messageID int64) error {
-	req := &RequestUnpinChatMessage{
-		ChatID:    chatID,
-		MessageID: messageID,
-	}
+func (c *Client) UnpinChatMessage(req *RequestUnpinChatMessage) error {
 	return c.Do("unpinChatMessage", req, nil)
 }
 
-func (c *Client) UnpinAllChatMessages(chatID int64) error {
-	req := &RequestUnpinAllChatMessages{
-		ChatID: chatID,
-	}
+func (c *Client) UnpinAllChatMessages(req *RequestUnpinAllChatMessages) error {
 	return c.Do("unpinAllChatMessages", req, nil)
 }
 
-func (c *Client) LeaveChat(chatID int64) error {
-	req := &RequestLeaveChat{
-		ChatID: chatID,
-	}
+func (c *Client) LeaveChat(req *RequestLeaveChat) error {
 	return c.Do("leaveChat", req, nil)
 }
 
-func (c *Client) GetChat(chatID int64) (*Chat, error) {
-	req := &RequestGetChat{
-		ChatID: chatID,
-	}
+func (c *Client) GetChat(req *RequestGetChat) (*Chat, error) {
 	var res Chat
 	return &res, c.Do("getChat", req, &res)
 }
 
-func (c *Client) EditMessageText(chatID int64, req *RequestEditMessageText) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) EditMessageText(req *RequestEditMessageText) (*Message, error) {
 	var res Message
 	return &res, c.Do("editMessageText", req, &res)
 }
 
-func (c *Client) EditMessageCaption(chatID int64, req *RequestEditMessageCaption) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) EditMessageCaption(req *RequestEditMessageCaption) (*Message, error) {
 	var res Message
 	return &res, c.Do("editMessageCaption", req, &res)
 }
 
-func (c *Client) EditMessageMedia(chatID int64, req *RequestEditMessageMedia) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) EditMessageMedia(req *RequestEditMessageMedia) (*Message, error) {
 	req.Media.SetInputMediaType()
 	var res Message
 	return &res, c.Do("editMessageMedia", req, &res)
 }
 
-func (c *Client) EditMessageReplyMarkup(chatID int64, req *RequestEditMessageReplyMarkup) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) EditMessageReplyMarkup(req *RequestEditMessageReplyMarkup) (*Message, error) {
 	var res Message
 	return &res, c.Do("editMessageReplyMarkup", req, &res)
 }
 
-func (c *Client) SendPoll(chatID int64, req *RequestSendPoll) (*Message, error) {
-	req.ChatID = chatID
+func (c *Client) SendPoll(req *RequestSendPoll) (*Message, error) {
 	var res Message
 	return &res, c.Do("sendPoll", req, &res)
 }
 
-func (c *Client) StopPoll(chatID int64, req *RequestStopPoll) (*Poll, error) {
-	req.ChatID = chatID
+func (c *Client) StopPoll(req *RequestStopPoll) (*Poll, error) {
 	var res Poll
 	return &res, c.Do("stopPoll", req, &res)
 }
 
-func (c *Client) DeleteMessage(chatID, messageID int64) error {
-	req := &RequestDeleteMessage{
-		ChatID:    chatID,
-		MessageID: messageID,
-	}
+func (c *Client) DeleteMessage(req *RequestDeleteMessage) error {
 	return c.Do("deleteMessage", req, nil)
 }
 
@@ -199,76 +150,39 @@ func (c *Client) GetUpdates(req *RequestGetUpdates) ([]*Update, error) {
 	return res, c.Do("getUpdates", req, &res)
 }
 
-func (c *Client) SetChatMenuButton(chatID int64, button *MenuButton) error {
-	req := &RequestSetChatMenuButton{
-		ChatID:     chatID,
-		MenuButton: button,
-	}
+func (c *Client) SetChatMenuButton(req *RequestSetChatMenuButton) error {
 	return c.Do("setChatMenuButton", req, nil)
 }
 
-func (c *Client) GetChatMenuButton(chatID int64) (*MenuButton, error) {
-	req := &RequestGetChatMenuButton{
-		ChatID: chatID,
-	}
+func (c *Client) GetChatMenuButton(req *RequestGetChatMenuButton) (*MenuButton, error) {
 	var res MenuButton
 	return &res, c.Do("getChatMenuButton", req, &res)
 }
 
-func (c *Client) SendAnswerWebAppQuery(webAppQueryID string, inlineQueryResult interface{}) (*SentWebAppMessage, error) {
-	req := &RequestAnswerWebAppQuery{
-		WebAppQueryID: webAppQueryID,
-		Result:        inlineQueryResult,
-	}
+func (c *Client) SendAnswerWebAppQuery(req *RequestAnswerWebAppQuery) (*SentWebAppMessage, error) {
 	var res SentWebAppMessage
 	return &res, c.Do("answerWebAppQuery", req, &res)
 }
 
-func (c *Client) SendCallbackQueryAnswer(callbackQueryID string, req *RequestCallbackQueryAnswer) error {
-	if req == nil {
-		req = new(RequestCallbackQueryAnswer)
-	}
-	req.CallbackQueryID = callbackQueryID
+func (c *Client) SendCallbackQueryAnswer(req *RequestCallbackQueryAnswer) error {
 	return c.Do("answerCallbackQuery", req, nil)
 }
 
-func (c *Client) SetMyCommands(req *RequestSetMyCommands) error {
+func (c *Client) SendEasyCallbackQueryAnswer(q *CallbackQuery) error {
+	return c.SendCallbackQueryAnswer(&RequestCallbackQueryAnswer{
+		CallbackQueryID: q.ID,
+	})
+}
+
+func (c *Client) SetCommands(req *RequestSetCommands) error {
 	return c.Do("setMyCommands", req, nil)
 }
 
-func (c *Client) SetChatCommands(chatID int64, commands []*BotCommand) error {
-	return c.SetMyCommands(&RequestSetMyCommands{
-		Commands: commands,
-		Scope: &BotCommandScope{
-			Type:   BotCommandScopeTypeChat,
-			ChatID: chatID,
-		},
-	})
-}
-
-func (c *Client) DeleteMyCommands(req *RequestDeleteMyCommands) error {
+func (c *Client) DeleteCommands(req *RequestDeleteCommands) error {
 	return c.Do("deleteMyCommands", req, nil)
 }
 
-func (c *Client) DeleteChatCommands(chatID int64) error {
-	return c.DeleteMyCommands(&RequestDeleteMyCommands{
-		Scope: &BotCommandScope{
-			Type:   BotCommandScopeTypeChat,
-			ChatID: chatID,
-		},
-	})
-}
-
-func (c *Client) GetMyCommands(req *RequestGetMyCommands) ([]*BotCommand, error) {
+func (c *Client) GetCommands(req *RequestGetCommands) ([]*BotCommand, error) {
 	var res []*BotCommand
 	return res, c.Do("getMyCommands", req, &res)
-}
-
-func (c *Client) GetChatCommands(chatID int64) ([]*BotCommand, error) {
-	return c.GetMyCommands(&RequestGetMyCommands{
-		Scope: &BotCommandScope{
-			Type:   BotCommandScopeTypeChat,
-			ChatID: chatID,
-		},
-	})
 }
