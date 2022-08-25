@@ -28,37 +28,38 @@ func (c *Client) Do(method string, src, dst interface{}) (err error) {
 	if req, ok := src.(fileRequest); ok && req.IsMultipart() {
 		body, ctype, err = req.MultipartForm()
 		if err != nil {
-			return err
+			return &ErrClient{Err: err, Method: method, Details: "fileRequest.MultipartForm"}
 		}
 	} else if src != nil {
 		body, err = json.Marshal(src)
 		if err != nil {
-			return err
+			return &ErrClient{Err: err, Method: method, Details: "json.Marshal(src)"}
 		}
 	}
 
 	res, err := c.http.Post(url, ctype, bytes.NewReader(body))
 	if err != nil {
-		return err
+		return &ErrClient{Err: err, Method: method}
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return &ErrStatusCode{
-			Code:   res.StatusCode,
-			Method: method,
-		}
+		return &ErrClient{Code: res.StatusCode, Method: method}
 	}
 
 	data, err := ioutil.ReadAll(res.Body)
 	if err != nil {
-		return err
+		return &ErrClient{Err: err, Code: res.StatusCode, Method: method, Details: "ioutil.ReadAll(response.Body)"}
 	}
 	var result clientResponse
 	if err = json.Unmarshal(data, &result); err != nil {
-		return err
+		return &ErrClient{Err: err, Code: res.StatusCode, Method: method, Details: "json.Unmarshal(response)"}
 	}
 	if !result.OK {
-		return &result
+		return &ErrClient{
+			Code:    result.ErrorCode,
+			Method:  method,
+			Details: result.Description,
+		}
 	}
 
 	if dst == nil {
@@ -70,9 +71,11 @@ func (c *Client) Do(method string, src, dst interface{}) (err error) {
 	case *string:
 		*v = string(result.Result)
 	default:
-		err = json.Unmarshal(result.Result, dst)
+		if err = json.Unmarshal(result.Result, dst); err != nil {
+			return &ErrClient{Err: err, Code: res.StatusCode, Method: method, Details: "json.Unmarshal(response.Result)"}
+		}
 	}
-	return err
+	return nil
 }
 
 // ==============================================================================
@@ -83,7 +86,7 @@ type clientResponse struct {
 	ErrorCode   int    `json:"error_code"`
 	Description string `json:"description"`
 
-	Result jsonBytesField `json:"result"`
+	Result clientResult `json:"result"`
 }
 
 func (res *clientResponse) Error() string {
@@ -93,13 +96,13 @@ func (res *clientResponse) Error() string {
 	return fmt.Sprintf("%d: %s", res.ErrorCode, res.Description)
 }
 
-type jsonBytesField []byte
+type clientResult []byte
 
-func (r *jsonBytesField) UnmarshalJSON(b []byte) error {
+func (r *clientResult) UnmarshalJSON(b []byte) error {
 	*r = b
 	return nil
 }
 
-func (r jsonBytesField) MarshalJSON() ([]byte, error) {
+func (r clientResult) MarshalJSON() ([]byte, error) {
 	return r, nil
 }

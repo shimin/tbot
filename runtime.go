@@ -34,11 +34,17 @@ func (r *Runtime) OnTBotError(err error) {
 }
 
 func (r *Runtime) Call(userID int64, scriptName string) error {
+	r.wg.Add(1)
+	defer r.wg.Done()
+
 	defer r.mx.Lock(userID)()
 
 	cursor, err := r.storage.GetCursor(userID)
 	if err != nil {
-		return err
+		return &ErrRuntime{
+			Err:    err,
+			Cursor: &Cursor{UserID: userID, ScriptName: scriptName},
+		}
 	}
 	if cursor == nil {
 		cursor = &Cursor{UserID: userID}
@@ -49,19 +55,26 @@ func (r *Runtime) Call(userID int64, scriptName string) error {
 	cursor.HandlerName = ""
 
 	if err = r.storage.PutCursor(cursor); err != nil {
-		return err
+		return &ErrRuntime{Err: err, Cursor: cursor}
 	}
 
-	return r.serveCursor(cursor, nil)
+	return r.serveCursorWithError(cursor, nil)
 }
 
 func (r *Runtime) ServeUpdate(update *Update) error {
+	r.wg.Add(1)
+	defer r.wg.Done()
+
 	user := update.FromUser()
 	defer r.mx.Lock(user.ID)()
 
 	cursor, err := r.storage.GetCursor(user.ID)
 	if err != nil {
-		return err
+		return &ErrRuntime{
+			Err:    err,
+			Update: update,
+			Cursor: &Cursor{UserID: user.ID},
+		}
 	}
 	if cursor == nil {
 		cursor = &Cursor{
@@ -72,13 +85,21 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 			HandlerName: "",
 		}
 	}
-	return r.serveCursor(cursor, update)
+	return r.serveCursorWithError(cursor, update)
+}
+
+func (r *Runtime) serveCursorWithError(cursor *Cursor, update *Update) error {
+	if err := r.serveCursor(cursor, update); err != nil {
+		return &ErrRuntime{
+			Err:    err,
+			Cursor: cursor,
+			Update: update,
+		}
+	}
+	return nil
 }
 
 func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
-	r.wg.Add(1)
-	defer r.wg.Done()
-
 	var line *ScriptLine
 
 	lines, valid := r.desc.Scripts[cursor.ScriptName]
