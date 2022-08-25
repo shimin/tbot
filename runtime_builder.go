@@ -77,8 +77,12 @@ func (b *RuntimeBuilder) Build() (*Runtime, error) {
 		b.descData = data
 	}
 
+	if b.r.defaultLanguage == "" {
+		return nil, errors.New("runtime.DefaultLanguage is no set")
+	}
+
 	if b.descData != nil {
-		desc, err := ParseDescription(b.descData)
+		desc, err := ParseDescription(b.descData, b.r.defaultLanguage)
 		if err != nil {
 			return nil, err
 		}
@@ -89,9 +93,6 @@ func (b *RuntimeBuilder) Build() (*Runtime, error) {
 		return nil, errors.New("runtime.Description is no set")
 	}
 
-	if b.r.defaultLanguage == "" {
-		return nil, errors.New("runtime.DefaultLanguage is no set")
-	}
 	if !b.r.desc.HasLanguage(b.r.defaultLanguage) {
 		return nil, errors.New("runtime.DefaultLanguage not found in description")
 	}

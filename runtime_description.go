@@ -23,6 +23,8 @@ type Description struct {
 
 	Handlers  []string        `yaml:"-"`
 	Languages []language.Code `yaml:"-"`
+
+	DefaultLanguage language.Code
 }
 
 func (d *Description) HasScript(scriptName string) bool {
@@ -55,7 +57,7 @@ type ScriptLine struct {
 	HandlerParams map[language.Code]HandlerParams
 }
 
-func ParseDescription(data []byte) (*Description, error) {
+func ParseDescription(data []byte, defaultLanguage language.Code) (*Description, error) {
 	var desc Description
 
 	if err := yaml.Unmarshal(data, &desc); err != nil {
@@ -65,6 +67,7 @@ func ParseDescription(data []byte) (*Description, error) {
 	desc.Scripts = make(map[string][]*ScriptLine)
 	desc.Handlers = []string{}
 	desc.Languages = []language.Code{}
+	desc.DefaultLanguage = defaultLanguage
 
 	if err := desc.checkExistingScript(startScriptName); err != nil {
 		return nil, err
@@ -179,6 +182,8 @@ func (d *Description) parseHandlerParams(handlerAttributes interface{}) (map[lan
 						return nil, fmt.Errorf("key '%s': string '%s' not found in strings section", key, val[1:])
 					}
 					if value, ok := langValue[lang]; ok {
+						props[key] = value
+					} else if value, ok = langValue[d.DefaultLanguage]; ok {
 						props[key] = value
 					} else {
 						for _, value := range langValue {
