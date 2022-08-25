@@ -2,6 +2,7 @@
 
 ## Table of contents
 
+- [some types](#some-types)
 - [tbot.Client](#tbotclient-example) - telegram client (receive updates and send requests)
 - [tbot.Poller](#tbotpoller-example) - long poll updates (recommended using with tbot.Client)
 - [tbot.Queue](#tbotqueue-example) - separating not same users updates and exec in goroutines (recommended using with tbot.Poller)
@@ -11,6 +12,38 @@
 ### Pretty chat flow processing
 
 tbot.Client -> tbot.Poller -> tbot.Queue -> tbot.Runtime
+
+## some types
+
+```go
+type Dialog struct {
+    ChatID int64 `json:"chatID"`
+    UserID int64 `json:"userID"`
+}
+
+type Code string // package "tbot/language"
+
+type Cursor struct {
+    Dialog
+
+    Language language.Code `json:"language"`
+
+    ScriptName  string `json:"scriptName"`
+    ScriptLine  int    `json:"scriptLine"`
+    HandlerName string `json:"handlerName"`
+}
+
+type Context struct {
+    *Cursor
+
+    Update *Update
+    Params HandlerParams
+}
+
+type Handler func(*Context) error
+
+type HandlerParams map[string]string
+```
 
 ## tbot.Client example
 

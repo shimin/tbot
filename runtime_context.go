@@ -10,10 +10,10 @@ import (
 type Context struct {
 	*Cursor
 
-	runtime *Runtime
-
 	Update *Update
 	Params HandlerParams
+
+	runtime *Runtime
 
 	nextLine   bool
 	nextScript string
