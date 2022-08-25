@@ -24,7 +24,7 @@ func TestClient(t *testing.T) {
 	fileData, err := ioutil.ReadFile("README.md")
 	assert.NoError(t, err)
 
-	var offset int64 = 497141835
+	var offset int64 = 0
 	for {
 		updates, err := client.GetUpdates(&tbot.RequestGetUpdates{
 			Offset:  offset + 1,

@@ -278,16 +278,10 @@ func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
 			return err
 		}
 
-		err = client.SetMyCommands(&tbot.RequestSetMyCommands{
-			Scope: &tbot.BotCommandScope{
-				Type:   tbot.BotCommandScopeTypeChat,
-				ChatID: ctx.Cursor.UserID,
-			},
-			Commands: []*tbot.BotCommand{
-				{Command: ctx.Param("cmd_start"), Description: ctx.Param("cmd_start_desc")},
-				{Command: ctx.Param("cmd_instruction"), Description: ctx.Param("cmd_instruction_desc")},
-				{Command: ctx.Param("cmd_language"), Description: ctx.Param("cmd_language_desc")},
-			},
+		err = client.SetChatCommands(ctx.Cursor.UserID, []*tbot.BotCommand{
+			{Command: ctx.Param("cmd_start"), Description: ctx.Param("cmd_start_desc")},
+			{Command: ctx.Param("cmd_instruction"), Description: ctx.Param("cmd_instruction_desc")},
+			{Command: ctx.Param("cmd_language"), Description: ctx.Param("cmd_language_desc")},
 		})
 		if err != nil {
 			return err
