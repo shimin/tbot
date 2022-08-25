@@ -43,6 +43,22 @@ type Context struct {
 type Handler func(*Context) error
 
 type HandlerParams map[string]string
+
+// errors:
+
+type ErrClient struct {
+    Err error
+
+    Code    int
+    Method  string
+    Details string
+}
+
+type ErrRuntime struct {
+    Err    error
+    Cursor *Cursor
+    Update *Update
+}
 ```
 
 ## tbot.Client example
@@ -332,6 +348,8 @@ func main() {
 
     errorHandler := func(err error) {
         log.Println("bot error", err)
+        // _, ok := err.(*tbot.ErrClient)
+        // _, ok := err.(*tbot.ErrRuntime)
     }
 
     // your implementation RuntimeStorage:
