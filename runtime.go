@@ -48,13 +48,14 @@ func (r *Runtime) Call(userID int64, scriptName string) error {
 	cursor.ScriptLine = 0
 	cursor.HandlerName = ""
 
-	return r.storage.PutCursor(cursor)
+	if err = r.storage.PutCursor(cursor); err != nil {
+		return err
+	}
+
+	return r.serveCursor(cursor, nil)
 }
 
 func (r *Runtime) ServeUpdate(update *Update) error {
-	r.wg.Add(1)
-	defer r.wg.Done()
-
 	user := update.FromUser()
 	defer r.mx.Lock(user.ID)()
 
@@ -75,6 +76,9 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 }
 
 func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
+	r.wg.Add(1)
+	defer r.wg.Done()
+
 	var line *ScriptLine
 
 	lines, valid := r.desc.Scripts[cursor.ScriptName]
