@@ -80,7 +80,7 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 		cursor = &Cursor{
 			ChatID:      chat.ID,
 			Language:    update.FromUser().LanguageCode,
-			ScriptName:  startScriptName,
+			ScriptName:  StartScriptName,
 			ScriptLine:  0,
 			HandlerName: "",
 		}
@@ -165,7 +165,7 @@ func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
 }
 
 func (r *Runtime) moveToDefaultScript(cursor *Cursor, update *Update) error {
-	return r.moveToScript(defaultScriptName, cursor, update)
+	return r.moveToScript(DefaultScriptName, cursor, update)
 }
 
 func (r *Runtime) moveToScript(scriptName string, cursor *Cursor, update *Update) error {

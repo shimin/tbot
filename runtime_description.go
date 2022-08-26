@@ -11,8 +11,8 @@ import (
 )
 
 const (
-	startScriptName   = "start"
-	defaultScriptName = "default"
+	StartScriptName   = "start"
+	DefaultScriptName = "default"
 )
 
 type Description struct {
@@ -69,10 +69,10 @@ func ParseDescription(data []byte, defaultLanguage language.Code) (*Description,
 	desc.Languages = []language.Code{}
 	desc.DefaultLanguage = defaultLanguage
 
-	if err := desc.checkExistingScript(startScriptName); err != nil {
+	if err := desc.checkExistingScript(StartScriptName); err != nil {
 		return nil, err
 	}
-	if err := desc.checkExistingScript(defaultScriptName); err != nil {
+	if err := desc.checkExistingScript(DefaultScriptName); err != nil {
 		return nil, err
 	}
 
