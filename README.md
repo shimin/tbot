@@ -1,12 +1,12 @@
 # tBot - telegram bot processing library
 
-## Table of contents
+### A lot of components for telegram bot design, includes:
 
 - [some types](#some-types)
-- [tbot.Client](#tbotclient-example) - telegram client (receive updates and send requests)
-- [tbot.Poller](#tbotpoller-example) - long poll updates (recommended using with tbot.Client)
-- [tbot.Queue](#tbotqueue-example) - separating not same users updates and exec in goroutines (recommended using with tbot.Poller)
-- [tbot.Runtime](#tbotruntime-example) - execution (sync) bot file script by incoming user update (recommended using with tbot.Queue)
+- [tbot.Client](#tbotclient-example) - executing API requests
+- [tbot.Poller](#tbotpoller-example) - receiving long-poll updates
+- [tbot.Queue](#tbotqueue-example) - splitting updates by chat and execution in goroutine
+- [tbot.Runtime](#tbotruntime-example) - processing chat flow by script file
   - [example script file](#tbotruntime-example-script-file)
 
 ### Pretty chat flow processing
