@@ -35,7 +35,7 @@ func (b *PollerBuilder) WithFailTimeout(value time.Duration) *PollerBuilder {
 	return b
 }
 
-func (b *PollerBuilder) WithClient(client PollerClient) *PollerBuilder {
+func (b *PollerBuilder) WithClient(client BotClient) *PollerBuilder {
 	b.p.client = client
 	return b
 }
