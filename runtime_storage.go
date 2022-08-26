@@ -1,54 +1,50 @@
 package tbot
 
 type RuntimeStorage interface {
-	GetCursor(Dialog) (*Cursor, error)
+	GetCursor(chatID int64) (*Cursor, error)
 	PutCursor(*Cursor) error
 
-	GetData(d Dialog, key string) ([]byte, error)
-	PutData(d Dialog, key string, data []byte) error
-	DelData(d Dialog, key string) error
+	GetString(chatID int64, key string) (string, error)
+	PutString(chatID int64, key, val string) error
+	DelString(chatID int64, key string) error
 }
 
 func newRuntimeMemoryStorage() RuntimeStorage {
 	return &runtimeMemoryStorage{
-		data:    make(map[runtimeMemoryDataKey][]byte),
-		cursors: make(map[Dialog]*Cursor),
+		strings: make(map[runtimeMemoryKey]string),
+		cursors: make(map[int64]*Cursor),
 	}
 }
 
 type runtimeMemoryStorage struct {
-	data    map[runtimeMemoryDataKey][]byte
-	cursors map[Dialog]*Cursor
+	strings map[runtimeMemoryKey]string
+	cursors map[int64]*Cursor
 }
 
-type runtimeMemoryDataKey struct {
-	Dialog
-	Key string
+type runtimeMemoryKey struct {
+	ChatID int64
+	Key    string
 }
 
-func (s *runtimeMemoryStorage) GetCursor(d Dialog) (*Cursor, error) {
-	return s.cursors[d], nil
+func (s *runtimeMemoryStorage) GetCursor(chatID int64) (*Cursor, error) {
+	return s.cursors[chatID], nil
 }
 
 func (s *runtimeMemoryStorage) PutCursor(cursor *Cursor) error {
-	s.cursors[cursor.Dialog] = cursor
+	s.cursors[cursor.ChatID] = cursor
 	return nil
 }
 
-func (s *runtimeMemoryStorage) GetData(d Dialog, key string) ([]byte, error) {
-	return s.data[newRuntimeMemoryDataKey(d, key)], nil
+func (s *runtimeMemoryStorage) GetString(chatID int64, key string) (string, error) {
+	return s.strings[runtimeMemoryKey{chatID, key}], nil
 }
 
-func (s *runtimeMemoryStorage) PutData(d Dialog, key string, data []byte) error {
-	s.data[newRuntimeMemoryDataKey(d, key)] = data
+func (s *runtimeMemoryStorage) PutString(chatID int64, key, val string) error {
+	s.strings[runtimeMemoryKey{chatID, key}] = val
 	return nil
 }
 
-func (s *runtimeMemoryStorage) DelData(d Dialog, key string) error {
-	delete(s.data, newRuntimeMemoryDataKey(d, key))
+func (s *runtimeMemoryStorage) DelString(chatID int64, key string) error {
+	delete(s.strings, runtimeMemoryKey{chatID, key})
 	return nil
-}
-
-func newRuntimeMemoryDataKey(d Dialog, key string) runtimeMemoryDataKey {
-	return runtimeMemoryDataKey{Dialog: d, Key: key}
 }

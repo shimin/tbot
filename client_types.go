@@ -1535,13 +1535,6 @@ type Update struct {
 	ChatJoinRequest *ChatJoinRequest `json:"chat_join_request,omitempty"`
 }
 
-func (u *Update) Dialog() Dialog {
-	return Dialog{
-		ChatID: u.FromChat().ID,
-		UserID: u.FromUser().ID,
-	}
-}
-
 func (u *Update) FromUser() *User {
 	switch {
 	case u.Message != nil:

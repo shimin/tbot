@@ -3,59 +3,59 @@ package tbot
 import "sync"
 
 type QueueStorage interface {
-	PeekUpdates() ([]*Update, error)
+	GetChats() (ids []int64, err error)
 
-	PeekUpdate(Dialog) (*Update, error)
-	PopUpdate(Dialog) error
+	PeekUpdate(chatID int64) (*Update, error)
+	PopUpdate(chatID int64) error
 
-	PushUpdate(d Dialog, u *Update) error
+	PushUpdate(chatID int64, u *Update) error
 }
 
 func newQueueMemoryStorage() QueueStorage {
 	return &QueueMemoryStorage{
-		updatesByUsers: make(map[Dialog][]*Update),
+		updatesByUsers: make(map[int64][]*Update),
 	}
 }
 
 type QueueMemoryStorage struct {
 	mx sync.Mutex
 
-	updatesByUsers map[Dialog][]*Update
+	updatesByUsers map[int64][]*Update
 }
 
-func (s *QueueMemoryStorage) PeekUpdates() ([]*Update, error) {
-	return []*Update{}, nil
+func (s *QueueMemoryStorage) GetChats() (ids []int64, err error) {
+	return []int64{}, nil
 }
 
-func (s *QueueMemoryStorage) PeekUpdate(d Dialog) (*Update, error) {
+func (s *QueueMemoryStorage) PeekUpdate(chatID int64) (*Update, error) {
 	s.mx.Lock()
 	defer s.mx.Unlock()
-	if updates := s.updatesByUsers[d]; len(updates) > 0 {
+	if updates := s.updatesByUsers[chatID]; len(updates) > 0 {
 		return updates[0], nil
 	}
 	return nil, nil
 }
 
-func (s *QueueMemoryStorage) PopUpdate(d Dialog) error {
+func (s *QueueMemoryStorage) PopUpdate(chatID int64) error {
 	s.mx.Lock()
 	defer s.mx.Unlock()
-	if updates, ok := s.updatesByUsers[d]; ok {
+	if updates, ok := s.updatesByUsers[chatID]; ok {
 		updates = updates[1:]
-		s.updatesByUsers[d] = updates
+		s.updatesByUsers[chatID] = updates
 		if len(updates) == 0 {
-			delete(s.updatesByUsers, d)
+			delete(s.updatesByUsers, chatID)
 		}
 	}
 	return nil
 }
 
-func (s *QueueMemoryStorage) PushUpdate(d Dialog, u *Update) error {
+func (s *QueueMemoryStorage) PushUpdate(chatID int64, u *Update) error {
 	s.mx.Lock()
 	defer s.mx.Unlock()
-	if updates, ok := s.updatesByUsers[d]; ok {
-		s.updatesByUsers[d] = append(updates, u)
+	if updates, ok := s.updatesByUsers[chatID]; ok {
+		s.updatesByUsers[chatID] = append(updates, u)
 	} else {
-		s.updatesByUsers[d] = []*Update{u}
+		s.updatesByUsers[chatID] = []*Update{u}
 	}
 	return nil
 }

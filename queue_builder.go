@@ -4,7 +4,7 @@ import "errors"
 
 func NewQueue() *QueueBuilder {
 	return &QueueBuilder{&Queue{
-		usersWorkers: make(map[Dialog]struct{}),
+		chatsWorkers: make(map[int64]struct{}),
 		done:         make(chan struct{}),
 		storage:      newQueueMemoryStorage(),
 	}}

@@ -114,11 +114,11 @@ func handlerSelectUserLanguage(client *tbot.Client) tbot.Handler {
 			if err != nil {
 				return err
 			}
-			return ctx.SetInt64(lastMsgKey, msg.ID)
+			return ctx.PutInt64(lastMsgKey, msg.ID)
 		}
 
 		if q := ctx.Update.CallbackQuery; q != nil {
-			client.SendEasyCallbackQueryAnswer(q)
+			client.SendCallbackQueryAnswer(&tbot.RequestCallbackQueryAnswer{ID: q.ID})
 
 			if lastMsgID, err := ctx.GetInt64(lastMsgKey); err == nil {
 				client.EditMessageReplyMarkup(&tbot.RequestEditMessageReplyMarkup{
@@ -165,7 +165,7 @@ func handlerEnterNumber(client *tbot.Client) tbot.Handler {
 				})
 				return err
 			}
-			if err = ctx.SetJSON(ctx.Param("store_to"), number); err != nil {
+			if err = ctx.PutInt(ctx.Param("store_to"), number); err != nil {
 				return err
 			}
 			return ctx.Next()
@@ -176,12 +176,12 @@ func handlerEnterNumber(client *tbot.Client) tbot.Handler {
 
 func handlerPrintResult(client *tbot.Client) tbot.Handler {
 	return func(ctx *tbot.Context) error {
-		var number1, number2 int
-
-		if err := ctx.GetJSON(ctx.Param("where_1"), &number1); err != nil {
+		number1, err := ctx.GetInt(ctx.Param("where_1"))
+		if err != nil {
 			return err
 		}
-		if err := ctx.GetJSON(ctx.Param("where_2"), &number2); err != nil {
+		number2, err := ctx.GetInt(ctx.Param("where_2"))
+		if err != nil {
 			return err
 		}
 
@@ -240,7 +240,7 @@ func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
 			if err != nil {
 				return err
 			}
-			if err = ctx.SetInt64(lastListenMsgKey, msg.ID); err != nil {
+			if err = ctx.PutInt64(lastListenMsgKey, msg.ID); err != nil {
 				return err
 			}
 
@@ -264,11 +264,11 @@ func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
 		}
 
 		if q := ctx.Update.CallbackQuery; q != nil {
-			client.SendEasyCallbackQueryAnswer(q)
+			client.SendCallbackQueryAnswer(&tbot.RequestCallbackQueryAnswer{ID: q.ID})
 
 			switch q.Data {
 			case "+", "-", "*", "/":
-				if err := ctx.SetString("action", q.Data); err != nil {
+				if err := ctx.PutString("action", q.Data); err != nil {
 					return err
 				}
 				if lastMsgID, err := ctx.GetInt64(lastListenMsgKey); err == nil {

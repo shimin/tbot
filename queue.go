@@ -9,7 +9,7 @@ type Queue struct {
 	storage QueueStorage
 	handler BotHandler
 
-	usersWorkers map[Dialog]struct{}
+	chatsWorkers map[int64]struct{}
 
 	done chan struct{}
 
@@ -24,7 +24,7 @@ func (q *Queue) OnTBotError(err error) {
 func (q *Queue) WorkersCount() int {
 	q.mx.Lock()
 	defer q.mx.Unlock()
-	return len(q.usersWorkers)
+	return len(q.chatsWorkers)
 }
 
 func (q *Queue) Stop() {
@@ -37,41 +37,41 @@ func (q *Queue) ServeUpdate(update *Update) error {
 	case <-q.done:
 		return io.ErrClosedPipe
 	default:
-		uc := update.Dialog()
-		if err := q.storage.PushUpdate(uc, update); err != nil {
+		chat := update.FromChat()
+		if err := q.storage.PushUpdate(chat.ID, update); err != nil {
 			return err
 		}
-		q.checkUpdate(uc)
+		q.checkUpdate(chat.ID)
 		return nil
 	}
 }
 
 func (q *Queue) fetchUpdates() error {
-	updates, err := q.storage.PeekUpdates()
+	chats, err := q.storage.GetChats()
 	if err != nil {
 		return err
 	}
-	for _, update := range updates {
-		q.checkUpdate(update.Dialog())
+	for _, id := range chats {
+		q.checkUpdate(id)
 	}
 	return nil
 }
 
-func (q *Queue) checkUpdate(uc Dialog) {
+func (q *Queue) checkUpdate(chatID int64) {
 	q.mx.Lock()
 	defer q.mx.Unlock()
-	if _, ok := q.usersWorkers[uc]; !ok {
+	if _, ok := q.chatsWorkers[chatID]; !ok {
 		q.wg.Add(1)
-		q.usersWorkers[uc] = struct{}{}
-		go q.receiveUpdates(uc)
+		q.chatsWorkers[chatID] = struct{}{}
+		go q.receiveUpdates(chatID)
 	}
 }
 
-func (q *Queue) receiveUpdates(uc Dialog) {
+func (q *Queue) receiveUpdates(chatID int64) {
 	defer q.wg.Done()
 	defer func() {
 		q.mx.Lock()
-		delete(q.usersWorkers, uc)
+		delete(q.chatsWorkers, chatID)
 		q.mx.Unlock()
 	}()
 
@@ -80,7 +80,7 @@ func (q *Queue) receiveUpdates(uc Dialog) {
 		case <-q.done:
 			return
 		default:
-			if err := q.receiveUpdate(uc); err != nil {
+			if err := q.receiveUpdate(chatID); err != nil {
 				if err != errQueueNoUpdates {
 					q.OnTBotError(err)
 				}
@@ -90,8 +90,8 @@ func (q *Queue) receiveUpdates(uc Dialog) {
 	}
 }
 
-func (q *Queue) receiveUpdate(uc Dialog) error {
-	update, err := q.storage.PeekUpdate(uc)
+func (q *Queue) receiveUpdate(chatID int64) error {
+	update, err := q.storage.PeekUpdate(chatID)
 	if err != nil {
 		return err
 	}
@@ -103,7 +103,7 @@ func (q *Queue) receiveUpdate(uc Dialog) error {
 		return err
 	}
 
-	if err = q.storage.PopUpdate(uc); err != nil {
+	if err = q.storage.PopUpdate(chatID); err != nil {
 		return err
 	}
 

@@ -16,15 +16,10 @@ tbot.Client -> tbot.Poller -> tbot.Queue -> tbot.Runtime
 ## some types
 
 ```go
-type Dialog struct {
-    ChatID int64 `json:"chatID"`
-    UserID int64 `json:"userID"`
-}
-
 type Code string // package "tbot/language"
 
 type Cursor struct {
-    Dialog
+    ChatID int64 `json:"chatID"`
 
     Language language.Code `json:"language"`
 
@@ -275,10 +270,10 @@ func main() {
 
     // your implementation QueueStorage:
     //
-    // - PeekUpdates() ([]*Update, error)
-    // - PeekUpdate(Dialog) (*Update, error)
-    // - PopUpdate(Dialog) error
-    // - PushUpdate(d Dialog, u *Update) error
+    // - GetChats() (ids []int64, err error)
+    // - PeekUpdate(chatID int64) (*Update, error)
+    // - PopUpdate(chatID int64) error
+    // - PushUpdate(chatID int64, u *Update) error
     //
     // we are recommended using any Relation DB or Message Queuing Manager or RedisDB
     // by default used in-memory storage
@@ -354,12 +349,12 @@ func main() {
 
     // your implementation RuntimeStorage:
     //
-    // - GetCursor(Dialog) (*Cursor, error)
+    // - GetCursor(chatID int64) (*Cursor, error)
     // - PutCursor(*Cursor) error
     //
-    // - GetData(d Dialog, key string) ([]byte, error)
-    // - PutData(d Dialog, key string, data []byte) error
-    // - DelData(d Dialog, key string) error
+    // - GetString(chatID int64, key string) (string, error)
+    // - PutString(chatID int64, key, val string) error
+    // - DelString(chatID int64, key string) error
     //
     // we are recommended using RedisDB
     // by default used in-memory storage
@@ -453,11 +448,11 @@ func handlerSelectUserLanguage(client *tbot.Client) tbot.Handler {
             if err != nil {
                 return err
             }
-            return ctx.SetInt64(lastMsgKey, msg.ID)
+            return ctx.PutInt64(lastMsgKey, msg.ID)
         }
 
         if q := ctx.Update.CallbackQuery; q != nil {
-            client.SendEasyCallbackQueryAnswer(q)
+            client.SendCallbackQueryAnswer(&tbot.RequestCallbackQueryAnswer{ID: q.ID})
 
             if lastMsgID, err := ctx.GetInt64(lastMsgKey); err == nil {
                 client.EditMessageReplyMarkup(&tbot.RequestEditMessageReplyMarkup{
@@ -504,7 +499,7 @@ func handlerEnterNumber(client *tbot.Client) tbot.Handler {
                 })
                 return err
             }
-            if err = ctx.SetJSON(ctx.Param("store_to"), number); err != nil {
+            if err = ctx.PutInt(ctx.Param("store_to"), number); err != nil {
                 return err
             }
             return ctx.Next()
@@ -515,12 +510,12 @@ func handlerEnterNumber(client *tbot.Client) tbot.Handler {
 
 func handlerPrintResult(client *tbot.Client) tbot.Handler {
     return func(ctx *tbot.Context) error {
-        var number1, number2 int
-
-        if err := ctx.GetJSON(ctx.Param("where_1"), &number1); err != nil {
+        number1, err := ctx.GetInt(ctx.Param("where_1"))
+        if err != nil {
             return err
         }
-        if err := ctx.GetJSON(ctx.Param("where_2"), &number2); err != nil {
+        number2, err := ctx.GetInt(ctx.Param("where_2"))
+        if err != nil {
             return err
         }
 
@@ -579,7 +574,7 @@ func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
             if err != nil {
                 return err
             }
-            if err = ctx.SetInt64(lastListenMsgKey, msg.ID); err != nil {
+            if err = ctx.PutInt64(lastListenMsgKey, msg.ID); err != nil {
                 return err
             }
 
@@ -603,11 +598,11 @@ func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
         }
 
         if q := ctx.Update.CallbackQuery; q != nil {
-            client.SendEasyCallbackQueryAnswer(q)
+            client.SendCallbackQueryAnswer(&tbot.RequestCallbackQueryAnswer{ID: q.ID})
 
             switch q.Data {
             case "+", "-", "*", "/":
-                if err := ctx.SetString("action", q.Data); err != nil {
+                if err := ctx.PutString("action", q.Data); err != nil {
                     return err
                 }
                 if lastMsgID, err := ctx.GetInt64(lastListenMsgKey); err == nil {
@@ -656,7 +651,6 @@ func setChatCommands(client *tbot.Client, ctx *tbot.Context, commands []*tbot.Bo
         Commands: commands,
     })
 }
-
 ```
 
 ## tbot.Runtime example script file

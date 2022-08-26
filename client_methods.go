@@ -168,12 +168,6 @@ func (c *Client) SendCallbackQueryAnswer(req *RequestCallbackQueryAnswer) error 
 	return c.Do("answerCallbackQuery", req, nil)
 }
 
-func (c *Client) SendEasyCallbackQueryAnswer(q *CallbackQuery) error {
-	return c.SendCallbackQueryAnswer(&RequestCallbackQueryAnswer{
-		CallbackQueryID: q.ID,
-	})
-}
-
 func (c *Client) SetCommands(req *RequestSetCommands) error {
 	return c.Do("setMyCommands", req, nil)
 }

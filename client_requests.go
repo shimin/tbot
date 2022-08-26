@@ -700,7 +700,7 @@ type RequestGetChatMenuButton struct {
 // Otherwise, you may use links like t.me/your_bot?start=XXXX that open your bot with a parameter.
 type RequestCallbackQueryAnswer struct {
 	// Unique identifier for the query to be answered
-	CallbackQueryID string `json:"callback_query_id"`
+	ID string `json:"callback_query_id"`
 	// Optional	Text of the notification. If not specified, nothing will be shown to the user, 0-200 characters
 	Text string `json:"text"`
 	// Optional	If True, an alert will be shown by the client instead of a notification at the top of the chat screen. Defaults to false.

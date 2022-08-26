@@ -44,24 +44,16 @@ func (ctx *Context) JumpParam(scriptParamName string) error {
 	return ctx.Jump(ctx.Param(scriptParamName))
 }
 
-func (ctx *Context) GetData(key string) ([]byte, error) {
-	return ctx.runtime.storage.GetData(ctx.Dialog, key)
-}
-
-func (ctx *Context) SetData(key string, data []byte) error {
-	return ctx.runtime.storage.PutData(ctx.Dialog, key, data)
+func (ctx *Context) Clear(key string) error {
+	return ctx.runtime.storage.DelString(ctx.ChatID, key)
 }
 
 func (ctx *Context) GetString(key string) (string, error) {
-	data, err := ctx.runtime.storage.GetData(ctx.Dialog, key)
-	if data != nil {
-		return string(data), nil
-	}
-	return "", err
+	return ctx.runtime.storage.GetString(ctx.ChatID, key)
 }
 
-func (ctx *Context) SetString(key string, value string) error {
-	return ctx.runtime.storage.PutData(ctx.Dialog, key, []byte(value))
+func (ctx *Context) PutString(key, val string) error {
+	return ctx.runtime.storage.PutString(ctx.ChatID, key, val)
 }
 
 func (ctx *Context) GetInt64(key string) (int64, error) {
@@ -72,27 +64,34 @@ func (ctx *Context) GetInt64(key string) (int64, error) {
 	return strconv.ParseInt(s, 10, 64)
 }
 
-func (ctx *Context) SetInt64(key string, value int64) error {
-	s := strconv.FormatInt(value, 10)
-	return ctx.SetString(key, s)
+func (ctx *Context) PutInt64(key string, val int64) error {
+	return ctx.PutString(key, strconv.FormatInt(val, 10))
 }
 
-func (ctx *Context) GetJSON(key string, dst interface{}) error {
-	data, err := ctx.GetData(key)
+func (ctx *Context) GetInt(key string) (int, error) {
+	s, err := ctx.GetString(key)
+	if err != nil {
+		return 0, err
+	}
+	return strconv.Atoi(s)
+}
+
+func (ctx *Context) PutInt(key string, val int) error {
+	return ctx.PutString(key, strconv.Itoa(val))
+}
+
+func (ctx *Context) PutObject(key string, obj interface{}) error {
+	data, err := json.Marshal(obj)
 	if err != nil {
 		return err
 	}
-	return json.Unmarshal(data, dst)
+	return ctx.PutString(key, string(data))
 }
 
-func (ctx *Context) SetJSON(key string, src interface{}) error {
-	data, err := json.Marshal(src)
+func (ctx *Context) GetObject(key string, dst interface{}) error {
+	val, err := ctx.GetString(key)
 	if err != nil {
 		return err
 	}
-	return ctx.SetData(key, data)
-}
-
-func (ctx *Context) DelData(key string) error {
-	return ctx.runtime.storage.DelData(ctx.Dialog, key)
+	return json.Unmarshal([]byte(val), dst)
 }
