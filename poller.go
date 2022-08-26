@@ -2,11 +2,15 @@ package tbot
 
 import "time"
 
+type PollerClient interface {
+	GetUpdates(req *RequestGetUpdates) ([]*Update, error)
+}
+
 type Poller struct {
 	done bool
 	stop chan struct{}
 
-	client *Client
+	client PollerClient
 
 	storage PollerStorage
 	handler BotHandler
