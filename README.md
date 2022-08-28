@@ -309,7 +309,7 @@ func main() {
 type testQueueHandler struct {}
 
 func (q *testQueueHandler) ServeUpdate(u *tbot.Update) error {
-    fmt.Printf("queue.ServeUpdate user(%d) text(%s)\n", u.FromUser().ID, u.Message.Text)
+    fmt.Printf("queue.ServeUpdate user(%d) text(%s)\n", u.User().ID, u.Message.Text)
     time.Sleep(time.Second * 2)
     return nil
 }
