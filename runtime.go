@@ -65,7 +65,7 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 	r.wg.Add(1)
 	defer r.wg.Done()
 
-	chat := update.FromChat()
+	chat := update.Chat()
 	defer r.mx.Lock(chat.ID)()
 
 	cursor, err := r.storage.GetCursor(chat.ID)
@@ -79,7 +79,7 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 	if cursor == nil {
 		cursor = &Cursor{
 			ChatID:      chat.ID,
-			Language:    update.FromUser().LanguageCode,
+			Language:    update.User().LanguageCode,
 			ScriptName:  StartScriptName,
 			ScriptLine:  0,
 			HandlerName: "",

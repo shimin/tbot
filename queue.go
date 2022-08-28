@@ -37,7 +37,7 @@ func (q *Queue) ServeUpdate(update *Update) error {
 	case <-q.done:
 		return io.ErrClosedPipe
 	default:
-		chat := update.FromChat()
+		chat := update.Chat()
 		if err := q.storage.PushUpdate(chat.ID, update); err != nil {
 			return err
 		}

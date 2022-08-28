@@ -1535,7 +1535,7 @@ type Update struct {
 	ChatJoinRequest *ChatJoinRequest `json:"chat_join_request,omitempty"`
 }
 
-func (u *Update) FromUser() *User {
+func (u *Update) User() *User {
 	switch {
 	case u.Message != nil:
 		return u.Message.From
@@ -1568,7 +1568,7 @@ func (u *Update) FromUser() *User {
 	}
 }
 
-func (u *Update) FromChat() *Chat {
+func (u *Update) Chat() *Chat {
 	switch {
 	case u.Message != nil:
 		return u.Message.Chat
