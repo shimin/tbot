@@ -78,6 +78,7 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 	}
 	if cursor == nil {
 		cursor = &Cursor{
+			New:         true,
 			ChatID:      chat.ID,
 			Language:    update.User().LanguageCode,
 			ScriptName:  StartScriptName,
