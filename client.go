@@ -2,6 +2,7 @@ package tbot
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io/ioutil"
@@ -9,6 +10,7 @@ import (
 )
 
 type Client struct {
+	ctx         context.Context
 	http        *http.Client
 	endPoint    string
 	accessToken string
@@ -37,13 +39,19 @@ func (c *Client) Do(method string, src, dst interface{}) (err error) {
 		}
 	}
 
-	res, err := c.http.Post(url, ctype, bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(c.ctx, http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
-		return &ErrClient{Err: err, Method: method}
+		return &ErrClient{Err: err, Method: method, Details: "http.NewRequestWithContext"}
+	}
+	req.Header.Set("Content-Type", ctype)
+
+	res, err := c.http.Do(req)
+	if err != nil {
+		return &ErrClient{Err: err, Method: method, Details: "http.Do"}
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return &ErrClient{Code: res.StatusCode, Method: method}
+		return &ErrClient{Code: res.StatusCode, Method: method, Details: http.StatusText(res.StatusCode)}
 	}
 
 	data, err := ioutil.ReadAll(res.Body)

@@ -70,6 +70,7 @@ import (
 
 func main() {
     client, err := tbot.NewClient().
+        // WithContext(ctx).
         // WithEndPoint("https://api.telegram.org").
         // WithHTTPClient(http.DefaultClient).
         WithAccessToken(os.Getenv("ACCESS_TOKEN")).
