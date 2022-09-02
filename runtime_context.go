@@ -15,8 +15,8 @@ type Context struct {
 
 	runtime *Runtime
 
-	nextLine   bool
-	nextScript string
+	nextLine  bool
+	nextStory string
 }
 
 func (ctx *Context) Param(key string) string {
@@ -32,16 +32,16 @@ func (ctx *Context) Next() error {
 	return nil
 }
 
-func (ctx *Context) Jump(scriptName string) error {
-	if !ctx.runtime.desc.HasScript(scriptName) {
-		return fmt.Errorf("script '%s' not found", scriptName)
+func (ctx *Context) Jump(storyName string) error {
+	if !ctx.runtime.desc.HasStory(storyName) {
+		return fmt.Errorf("story '%s' not found", storyName)
 	}
-	ctx.nextScript = scriptName
+	ctx.nextStory = storyName
 	return nil
 }
 
-func (ctx *Context) JumpParam(scriptParamName string) error {
-	return ctx.Jump(ctx.Param(scriptParamName))
+func (ctx *Context) JumpParam(storyParamName string) error {
+	return ctx.Jump(ctx.Param(storyParamName))
 }
 
 func (ctx *Context) Clear(key string) error {

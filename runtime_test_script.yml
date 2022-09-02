@@ -1,6 +1,6 @@
 # test calculator example
 
-scripts:
+stories:
   default: # started on fail
     - listen
   start: # main entrypoint

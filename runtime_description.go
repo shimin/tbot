@@ -11,15 +11,15 @@ import (
 )
 
 const (
-	StartScriptName   = "start"
-	DefaultScriptName = "default"
+	StartStory   = "start"
+	DefaultStory = "default"
 )
 
 type Description struct {
-	FileScripts map[string][]interface{}            `yaml:"scripts"`
+	FileStories map[string][]interface{}            `yaml:"stories"`
 	FileStrings map[string]map[language.Code]string `yaml:"strings"`
 
-	Scripts map[string][]*ScriptLine `yaml:"-"`
+	Stories map[string][]*StoryLine `yaml:"-"`
 
 	Handlers  []string        `yaml:"-"`
 	Languages []language.Code `yaml:"-"`
@@ -27,8 +27,8 @@ type Description struct {
 	DefaultLanguage language.Code
 }
 
-func (d *Description) HasScript(scriptName string) bool {
-	_, ok := d.Scripts[scriptName]
+func (d *Description) HasStory(storyName string) bool {
+	_, ok := d.Stories[storyName]
 	return ok
 }
 
@@ -50,9 +50,9 @@ func (d *Description) HasLanguage(code language.Code) bool {
 	return false
 }
 
-type ScriptLine struct {
-	IsScript      bool
-	ScriptName    string
+type StoryLine struct {
+	IsStory       bool
+	StoryName     string
 	HandlerName   string
 	HandlerParams map[language.Code]HandlerParams
 }
@@ -64,43 +64,43 @@ func ParseDescription(data []byte, defaultLanguage language.Code) (*Description,
 		return nil, err
 	}
 
-	desc.Scripts = make(map[string][]*ScriptLine)
+	desc.Stories = make(map[string][]*StoryLine)
 	desc.Handlers = []string{}
 	desc.Languages = []language.Code{}
 	desc.DefaultLanguage = defaultLanguage
 
-	if err := desc.checkExistingScript(StartScriptName); err != nil {
+	if err := desc.checkExistingStory(StartStory); err != nil {
 		return nil, err
 	}
-	if err := desc.checkExistingScript(DefaultScriptName); err != nil {
+	if err := desc.checkExistingStory(DefaultStory); err != nil {
 		return nil, err
 	}
 
 	desc.findStringsLanguages()
 
-	for scriptName, rawLines := range desc.FileScripts {
-		scriptLines, err := desc.parseRawScriptLines(rawLines)
+	for storyName, rawLines := range desc.FileStories {
+		storyLines, err := desc.parseRawStoryLines(rawLines)
 		if err != nil {
-			return nil, fmt.Errorf("script '%s': %s", scriptName, err)
+			return nil, fmt.Errorf("story '%s': %s", storyName, err)
 		}
-		desc.Scripts[scriptName] = scriptLines
+		desc.Stories[storyName] = storyLines
 	}
 
-	if err := desc.checkScriptsLinks(); err != nil {
+	if err := desc.checkStoriesLinks(); err != nil {
 		return nil, err
 	}
 
 	return &desc, nil
 }
 
-func (d *Description) checkExistingScript(name string) error {
-	if lines, ok := d.FileScripts[name]; ok {
+func (d *Description) checkExistingStory(name string) error {
+	if lines, ok := d.FileStories[name]; ok {
 		if len(lines) == 0 {
-			return fmt.Errorf("empty '%s' script", name)
+			return fmt.Errorf("empty '%s' story", name)
 		}
 		return nil
 	}
-	return fmt.Errorf("need '%s' script", name)
+	return fmt.Errorf("need '%s' story", name)
 }
 
 func (d *Description) findStringsLanguages() {
@@ -116,10 +116,10 @@ func (d *Description) findStringsLanguages() {
 	}
 }
 
-func (d *Description) parseRawScriptLines(rawLines []interface{}) ([]*ScriptLine, error) {
-	lines := make([]*ScriptLine, len(rawLines))
+func (d *Description) parseRawStoryLines(rawLines []interface{}) ([]*StoryLine, error) {
+	lines := make([]*StoryLine, len(rawLines))
 	for i, rawLine := range rawLines {
-		line, err := d.parseRawScriptLine(rawLine)
+		line, err := d.parseRawStoryLine(rawLine)
 		if err != nil {
 			return nil, fmt.Errorf("line %d: %s", i, err)
 		}
@@ -128,11 +128,11 @@ func (d *Description) parseRawScriptLines(rawLines []interface{}) ([]*ScriptLine
 	return lines, nil
 }
 
-func (d *Description) parseRawScriptLine(rawLine interface{}) (*ScriptLine, error) {
+func (d *Description) parseRawStoryLine(rawLine interface{}) (*StoryLine, error) {
 	if name, ok := rawLine.(string); ok {
-		line := &ScriptLine{
-			IsScript:   true,
-			ScriptName: name,
+		line := &StoryLine{
+			IsStory:   true,
+			StoryName: name,
 		}
 		return line, nil
 	}
@@ -147,8 +147,8 @@ func (d *Description) parseRawScriptLine(rawLine interface{}) (*ScriptLine, erro
 			if err != nil {
 				return nil, fmt.Errorf("handler '%s': %s", handlerName, err)
 			}
-			line := &ScriptLine{
-				IsScript:      false,
+			line := &StoryLine{
+				IsStory:       false,
 				HandlerName:   handlerName,
 				HandlerParams: props,
 			}
@@ -205,16 +205,16 @@ func (d *Description) parseHandlerParams(handlerAttributes interface{}) (map[lan
 	return nil, errors.New("invalid props")
 }
 
-func (d *Description) checkScriptsLinks() error {
-	for scriptName, lines := range d.Scripts {
+func (d *Description) checkStoriesLinks() error {
+	for storyName, lines := range d.Stories {
 		if len(lines) == 0 {
-			return fmt.Errorf("script '%s': doesn't have lines", scriptName)
+			return fmt.Errorf("story '%s': doesn't have lines", storyName)
 		}
 		for i, line := range lines {
-			if line.IsScript {
-				_, ok := d.Scripts[line.ScriptName]
+			if line.IsStory {
+				_, ok := d.Stories[line.StoryName]
 				if !ok {
-					return fmt.Errorf("script '%s': line: '%d': script '%s' not found", scriptName, i, line.ScriptName)
+					return fmt.Errorf("story '%s': line: '%d': story '%s' not found", storyName, i, line.StoryName)
 				}
 			}
 		}

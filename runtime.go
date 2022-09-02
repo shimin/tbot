@@ -33,7 +33,7 @@ func (r *Runtime) OnTBotError(err error) {
 	r.printError(err)
 }
 
-func (r *Runtime) Call(chatID int64, scriptName string) error {
+func (r *Runtime) Call(chatID int64, storyName string) error {
 	r.wg.Add(1)
 	defer r.wg.Done()
 
@@ -43,15 +43,15 @@ func (r *Runtime) Call(chatID int64, scriptName string) error {
 	if err != nil {
 		return &ErrRuntime{
 			Err:    err,
-			Cursor: &Cursor{ChatID: chatID, ScriptName: scriptName},
+			Cursor: &Cursor{ChatID: chatID, StoryName: storyName},
 		}
 	}
 	if cursor == nil {
 		cursor = &Cursor{ChatID: chatID}
 	}
 
-	cursor.ScriptName = scriptName
-	cursor.ScriptLine = 0
+	cursor.StoryName = storyName
+	cursor.StoryLine = 0
 	cursor.HandlerName = ""
 
 	if err = r.storage.PutCursor(cursor); err != nil {
@@ -81,8 +81,8 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 			New:         true,
 			ChatID:      chat.ID,
 			Language:    update.User().LanguageCode,
-			ScriptName:  StartScriptName,
-			ScriptLine:  0,
+			StoryName:   StartStory,
+			StoryLine:   0,
 			HandlerName: "",
 		}
 	}
@@ -101,24 +101,24 @@ func (r *Runtime) serveCursorWithError(cursor *Cursor, update *Update) error {
 }
 
 func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
-	var line *ScriptLine
+	var line *StoryLine
 
-	lines, valid := r.desc.Scripts[cursor.ScriptName]
+	lines, valid := r.desc.Stories[cursor.StoryName]
 	if valid {
-		valid = cursor.ScriptLine < len(lines)
+		valid = cursor.StoryLine < len(lines)
 		if valid {
-			line = lines[cursor.ScriptLine]
+			line = lines[cursor.StoryLine]
 			if cursor.HandlerName != "" {
 				valid = line.HandlerName == cursor.HandlerName
 			}
 		}
 	}
 	if !valid {
-		return r.moveToDefaultScript(cursor, update)
+		return r.moveToDefaultStory(cursor, update)
 	}
 
-	if line.IsScript {
-		return r.moveToScript(line.ScriptName, cursor, update)
+	if line.IsStory {
+		return r.moveToStory(line.StoryName, cursor, update)
 	}
 
 	if !r.desc.HasLanguage(cursor.Language) {
@@ -144,9 +144,9 @@ func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
 	}
 
 	if ctx.nextLine {
-		cursor.ScriptLine++
-		if cursor.ScriptLine < len(lines) {
-			line = lines[cursor.ScriptLine]
+		cursor.StoryLine++
+		if cursor.StoryLine < len(lines) {
+			line = lines[cursor.StoryLine]
 
 			cursor.HandlerName = line.HandlerName
 
@@ -155,23 +155,23 @@ func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
 			}
 			return r.serveCursor(cursor, nil)
 		}
-		return r.moveToDefaultScript(cursor, nil)
+		return r.moveToDefaultStory(cursor, nil)
 	}
 
-	if ctx.nextScript != "" {
-		return r.moveToScript(ctx.nextScript, cursor, nil)
+	if ctx.nextStory != "" {
+		return r.moveToStory(ctx.nextStory, cursor, nil)
 	}
 
 	return nil
 }
 
-func (r *Runtime) moveToDefaultScript(cursor *Cursor, update *Update) error {
-	return r.moveToScript(DefaultScriptName, cursor, update)
+func (r *Runtime) moveToDefaultStory(cursor *Cursor, update *Update) error {
+	return r.moveToStory(DefaultStory, cursor, update)
 }
 
-func (r *Runtime) moveToScript(scriptName string, cursor *Cursor, update *Update) error {
-	cursor.ScriptName = scriptName
-	cursor.ScriptLine = 0
+func (r *Runtime) moveToStory(storyName string, cursor *Cursor, update *Update) error {
+	cursor.StoryName = storyName
+	cursor.StoryLine = 0
 	cursor.HandlerName = ""
 
 	if update == nil {

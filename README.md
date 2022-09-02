@@ -659,7 +659,7 @@ func setChatCommands(client *tbot.Client, ctx *tbot.Context, commands []*tbot.Bo
 ```yaml
 # test calculator example
 
-scripts:
+stories:
   default: # started on fail
     - listen
   start: # main entrypoint
