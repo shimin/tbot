@@ -65,7 +65,7 @@ import (
     "io/ioutil"
     "os"
 
-    "gitlab.com/tehidev/lib/tbot"
+    "gitlab.com/tehidev/go/tbot"
 )
 
 func main() {
@@ -203,7 +203,7 @@ import (
     "fmt"
     "os"
 
-    "gitlab.com/tehidev/lib/tbot"
+    "gitlab.com/tehidev/go/tbot"
 )
 
 func main() {
@@ -260,7 +260,7 @@ import (
     "os"
     "time"
 
-    "gitlab.com/tehidev/lib/tbot"
+    "gitlab.com/tehidev/go/tbot"
 )
 
 func main() {
@@ -332,8 +332,8 @@ import (
     "strconv"
     "time"
 
-    "gitlab.com/tehidev/lib/tbot"
-    "gitlab.com/tehidev/lib/tbot/language"
+    "gitlab.com/tehidev/go/tbot"
+    "gitlab.com/tehidev/go/tbot/language"
 )
 
 func main() {

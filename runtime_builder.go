@@ -6,7 +6,7 @@ import (
 	"io/ioutil"
 	"log"
 
-	"gitlab.com/tehidev/lib/tbot/language"
+	"gitlab.com/tehidev/go/tbot/language"
 )
 
 type RuntimeBuilder struct {

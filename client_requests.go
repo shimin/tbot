@@ -5,7 +5,7 @@ import (
 	"mime/multipart"
 	"strconv"
 
-	"gitlab.com/tehidev/lib/tbot/language"
+	"gitlab.com/tehidev/go/tbot/language"
 )
 
 // Use this method to send invoices. On success, the sent Message is returned.

@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"gitlab.com/tehidev/lib/tbot"
+	"gitlab.com/tehidev/go/tbot"
 )
 
 func TestPoller(t *testing.T) {

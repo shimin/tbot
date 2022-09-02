@@ -3,7 +3,7 @@ package tbot
 import (
 	"sync"
 
-	"gitlab.com/tehidev/lib/tbot/language"
+	"gitlab.com/tehidev/go/tbot/language"
 )
 
 type Action func(ctx *Context) error

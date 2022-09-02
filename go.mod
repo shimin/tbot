@@ -1,4 +1,4 @@
-module gitlab.com/tehidev/lib/tbot
+module gitlab.com/tehidev/go/tbot
 
 go 1.17
 
