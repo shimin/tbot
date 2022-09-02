@@ -33,12 +33,12 @@ func TestRuntime(t *testing.T) {
 		WithDescriptionFile("runtime_test_script.yml").
 		WithDefaultLanguage(language.English).
 		WithErrorHandler(errorHandler).
-		WithHandler("typing_status", handlerTypingStatus(client)).
-		WithHandler("send_message", handlerSendMessage(client)).
-		WithHandler("select_user_language", handlerSelectUserLanguage(client)).
-		WithHandler("set_commands_and_listen", handlerSetCommandsAndListen(client)).
-		WithHandler("enter_number", handlerEnterNumber(client)).
-		WithHandler("print_result", handlerPrintResult(client)).
+		WithAction("typing_status", actionTypingStatus(client)).
+		WithAction("send_message", actionSendMessage(client)).
+		WithAction("select_user_language", actionSelectUserLanguage(client)).
+		WithAction("set_commands_and_listen", actionSetCommandsAndListen(client)).
+		WithAction("enter_number", actionEnterNumber(client)).
+		WithAction("print_result", actionPrintResult(client)).
 		Build()
 	assert.NoError(t, err)
 	defer runtime.Wait()
@@ -59,7 +59,7 @@ func TestRuntime(t *testing.T) {
 	time.Sleep(time.Minute * 10)
 }
 
-func handlerTypingStatus(client *tbot.Client) tbot.Handler {
+func actionTypingStatus(client *tbot.Client) tbot.Action {
 	return func(ctx *tbot.Context) error {
 		err := client.SendChatAction(&tbot.RequestSendChatAction{
 			ChatID: ctx.ChatID,
@@ -78,7 +78,7 @@ func handlerTypingStatus(client *tbot.Client) tbot.Handler {
 	}
 }
 
-func handlerSendMessage(client *tbot.Client) tbot.Handler {
+func actionSendMessage(client *tbot.Client) tbot.Action {
 	return func(ctx *tbot.Context) error {
 		_, err := client.SendMessage(&tbot.RequestSendMessage{
 			ChatID: ctx.ChatID,
@@ -91,7 +91,7 @@ func handlerSendMessage(client *tbot.Client) tbot.Handler {
 	}
 }
 
-func handlerSelectUserLanguage(client *tbot.Client) tbot.Handler {
+func actionSelectUserLanguage(client *tbot.Client) tbot.Action {
 	const lastMsgKey = "last_language_msg_id"
 
 	return func(ctx *tbot.Context) error {
@@ -144,7 +144,7 @@ func handlerSelectUserLanguage(client *tbot.Client) tbot.Handler {
 	}
 }
 
-func handlerEnterNumber(client *tbot.Client) tbot.Handler {
+func actionEnterNumber(client *tbot.Client) tbot.Action {
 	return func(ctx *tbot.Context) error {
 		if ctx.Update == nil {
 			if err := deleteChatCommands(client, ctx); err != nil {
@@ -174,7 +174,7 @@ func handlerEnterNumber(client *tbot.Client) tbot.Handler {
 	}
 }
 
-func handlerPrintResult(client *tbot.Client) tbot.Handler {
+func actionPrintResult(client *tbot.Client) tbot.Action {
 	return func(ctx *tbot.Context) error {
 		number1, err := ctx.GetInt(ctx.Param("where_1"))
 		if err != nil {
@@ -214,7 +214,7 @@ func handlerPrintResult(client *tbot.Client) tbot.Handler {
 	}
 }
 
-func handlerSetCommandsAndListen(client *tbot.Client) tbot.Handler {
+func actionSetCommandsAndListen(client *tbot.Client) tbot.Action {
 	getMarkup := func() *tbot.InlineKeyboardMarkup {
 		return &tbot.InlineKeyboardMarkup{InlineKeyboard: [][]*tbot.InlineKeyboardButton{
 			{

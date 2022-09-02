@@ -11,7 +11,7 @@ type Context struct {
 	*Cursor
 
 	Update *Update
-	Params HandlerParams
+	Params ActionParams
 
 	runtime *Runtime
 

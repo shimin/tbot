@@ -23,7 +23,7 @@ func NewRuntime() *RuntimeBuilder {
 		printError: func(err error) {
 			log.Println(err)
 		},
-		handlers: make(map[string]Handler),
+		actions: make(map[string]Action),
 
 		mx: newMultiMutex(),
 	}}
@@ -54,9 +54,9 @@ func (b *RuntimeBuilder) WithDescriptionFile(path string) *RuntimeBuilder {
 	return b
 }
 
-func (b *RuntimeBuilder) WithHandler(name string, h Handler) *RuntimeBuilder {
-	if name != "" && h != nil {
-		b.r.handlers[name] = h
+func (b *RuntimeBuilder) WithAction(name string, action Action) *RuntimeBuilder {
+	if name != "" && action != nil {
+		b.r.actions[name] = action
 	}
 	return b
 }
@@ -97,9 +97,9 @@ func (b *RuntimeBuilder) Build() (*Runtime, error) {
 		return nil, errors.New("runtime.DefaultLanguage not found in description")
 	}
 
-	for _, handlerName := range b.r.desc.Handlers {
-		if _, ok := b.r.handlers[handlerName]; !ok {
-			return nil, fmt.Errorf("runtime.Handler '%s' not found", handlerName)
+	for _, actionName := range b.r.desc.Actions {
+		if _, ok := b.r.actions[actionName]; !ok {
+			return nil, fmt.Errorf("runtime.Action '%s' not found", actionName)
 		}
 	}
 

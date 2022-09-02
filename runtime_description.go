@@ -21,7 +21,7 @@ type Description struct {
 
 	Stories map[string][]*StoryLine `yaml:"-"`
 
-	Handlers  []string        `yaml:"-"`
+	Actions   []string        `yaml:"-"`
 	Languages []language.Code `yaml:"-"`
 
 	DefaultLanguage language.Code
@@ -32,9 +32,9 @@ func (d *Description) HasStory(storyName string) bool {
 	return ok
 }
 
-func (d *Description) HasHandler(handlerName string) bool {
-	for _, name := range d.Handlers {
-		if name == handlerName {
+func (d *Description) HasAction(actionName string) bool {
+	for _, name := range d.Actions {
+		if name == actionName {
 			return true
 		}
 	}
@@ -51,10 +51,10 @@ func (d *Description) HasLanguage(code language.Code) bool {
 }
 
 type StoryLine struct {
-	IsStory       bool
-	StoryName     string
-	HandlerName   string
-	HandlerParams map[language.Code]HandlerParams
+	IsStory      bool
+	StoryName    string
+	ActionName   string
+	ActionParams map[language.Code]ActionParams
 }
 
 func ParseDescription(data []byte, defaultLanguage language.Code) (*Description, error) {
@@ -65,7 +65,7 @@ func ParseDescription(data []byte, defaultLanguage language.Code) (*Description,
 	}
 
 	desc.Stories = make(map[string][]*StoryLine)
-	desc.Handlers = []string{}
+	desc.Actions = []string{}
 	desc.Languages = []language.Code{}
 	desc.DefaultLanguage = defaultLanguage
 
@@ -136,42 +136,42 @@ func (d *Description) parseRawStoryLine(rawLine interface{}) (*StoryLine, error)
 		}
 		return line, nil
 	}
-	if handler, ok := rawLine.(map[string]interface{}); ok {
-		if len(handler) > 1 {
-			return nil, errors.New("invald handler length")
+	if action, ok := rawLine.(map[string]interface{}); ok {
+		if len(action) > 1 {
+			return nil, errors.New("invald action length")
 		}
-		for handlerName, handlerAttributes := range handler {
-			d.Handlers = append(d.Handlers, handlerName)
+		for actionName, actionAttributes := range action {
+			d.Actions = append(d.Actions, actionName)
 
-			props, err := d.parseHandlerParams(handlerAttributes)
+			props, err := d.parseActionParams(actionAttributes)
 			if err != nil {
-				return nil, fmt.Errorf("handler '%s': %s", handlerName, err)
+				return nil, fmt.Errorf("action '%s': %s", actionName, err)
 			}
 			line := &StoryLine{
-				IsStory:       false,
-				HandlerName:   handlerName,
-				HandlerParams: props,
+				IsStory:      false,
+				ActionName:   actionName,
+				ActionParams: props,
 			}
 			return line, nil
 		}
 	}
-	return nil, errors.New("invalid handler")
+	return nil, errors.New("invalid action")
 }
 
-func (d *Description) parseHandlerParams(handlerAttributes interface{}) (map[language.Code]HandlerParams, error) {
-	if handlerAttributes == nil {
-		langProps := make(map[language.Code]HandlerParams)
+func (d *Description) parseActionParams(actionAttributes interface{}) (map[language.Code]ActionParams, error) {
+	if actionAttributes == nil {
+		langProps := make(map[language.Code]ActionParams)
 		for _, lang := range d.Languages {
-			langProps[lang] = make(HandlerParams)
+			langProps[lang] = make(ActionParams)
 		}
 		return langProps, nil
 	}
 
-	if values, ok := handlerAttributes.(map[string]interface{}); ok {
-		langProps := make(map[language.Code]HandlerParams)
+	if values, ok := actionAttributes.(map[string]interface{}); ok {
+		langProps := make(map[language.Code]ActionParams)
 
 		for _, lang := range d.Languages {
-			props := make(HandlerParams)
+			props := make(ActionParams)
 
 			for key, iVal := range values {
 				val := fmt.Sprint(iVal)

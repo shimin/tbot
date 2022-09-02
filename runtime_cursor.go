@@ -9,7 +9,7 @@ type Cursor struct {
 
 	Language language.Code `json:"language"`
 
-	StoryName   string `json:"storyName"`
-	StoryLine   int    `json:"storyLine"`
-	HandlerName string `json:"handlerName"`
+	StoryName  string `json:"storyName"`
+	StoryLine  int    `json:"storyLine"`
+	ActionName string `json:"actionName"`
 }

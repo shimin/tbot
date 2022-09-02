@@ -6,9 +6,9 @@ import (
 	"gitlab.com/tehidev/lib/tbot/language"
 )
 
-type Handler func(ctx *Context) error
+type Action func(ctx *Context) error
 
-type HandlerParams map[string]string
+type ActionParams map[string]string
 
 type Runtime struct {
 	desc *Description
@@ -19,7 +19,7 @@ type Runtime struct {
 
 	printError func(error)
 
-	handlers map[string]Handler
+	actions map[string]Action
 
 	wg sync.WaitGroup
 	mx *multiMutex
@@ -52,7 +52,7 @@ func (r *Runtime) Call(chatID int64, storyName string) error {
 
 	cursor.StoryName = storyName
 	cursor.StoryLine = 0
-	cursor.HandlerName = ""
+	cursor.ActionName = ""
 
 	if err = r.storage.PutCursor(cursor); err != nil {
 		return &ErrRuntime{Err: err, Cursor: cursor}
@@ -78,12 +78,12 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 	}
 	if cursor == nil {
 		cursor = &Cursor{
-			New:         true,
-			ChatID:      chat.ID,
-			Language:    update.User().LanguageCode,
-			StoryName:   StartStory,
-			StoryLine:   0,
-			HandlerName: "",
+			New:        true,
+			ChatID:     chat.ID,
+			Language:   update.User().LanguageCode,
+			StoryName:  StartStory,
+			StoryLine:  0,
+			ActionName: "",
 		}
 	}
 	return r.serveCursorWithError(cursor, update)
@@ -108,8 +108,8 @@ func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
 		valid = cursor.StoryLine < len(lines)
 		if valid {
 			line = lines[cursor.StoryLine]
-			if cursor.HandlerName != "" {
-				valid = line.HandlerName == cursor.HandlerName
+			if cursor.ActionName != "" {
+				valid = line.ActionName == cursor.ActionName
 			}
 		}
 	}
@@ -124,22 +124,22 @@ func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
 	if !r.desc.HasLanguage(cursor.Language) {
 		cursor.Language = r.defaultLanguage
 	}
-	cursor.HandlerName = line.HandlerName
+	cursor.ActionName = line.ActionName
 
 	if err := r.storage.PutCursor(cursor); err != nil {
 		return err
 	}
 
-	handler := r.handlers[line.HandlerName]
+	action := r.actions[line.ActionName]
 
 	ctx := &Context{
 		runtime: r,
 		Cursor:  cursor,
 		Update:  update,
-		Params:  line.HandlerParams[cursor.Language],
+		Params:  line.ActionParams[cursor.Language],
 	}
 
-	if err := handler(ctx); err != nil {
+	if err := action(ctx); err != nil {
 		return err
 	}
 
@@ -148,7 +148,7 @@ func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
 		if cursor.StoryLine < len(lines) {
 			line = lines[cursor.StoryLine]
 
-			cursor.HandlerName = line.HandlerName
+			cursor.ActionName = line.ActionName
 
 			if err := r.storage.PutCursor(cursor); err != nil {
 				return err
@@ -172,7 +172,7 @@ func (r *Runtime) moveToDefaultStory(cursor *Cursor, update *Update) error {
 func (r *Runtime) moveToStory(storyName string, cursor *Cursor, update *Update) error {
 	cursor.StoryName = storyName
 	cursor.StoryLine = 0
-	cursor.HandlerName = ""
+	cursor.ActionName = ""
 
 	if update == nil {
 		if err := r.storage.PutCursor(cursor); err != nil {
