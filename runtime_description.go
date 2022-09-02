@@ -7,7 +7,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"gitlab.com/tehidev/tbot/language"
+	"gitlab.com/tehidev/lib/tbot/language"
 )
 
 const (

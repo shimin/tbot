@@ -1,6 +1,6 @@
 package tbot
 
-import "gitlab.com/tehidev/tbot/language"
+import "gitlab.com/tehidev/lib/tbot/language"
 
 type Cursor struct {
 	New bool `json:"-"`

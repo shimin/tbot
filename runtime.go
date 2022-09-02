@@ -3,7 +3,7 @@ package tbot
 import (
 	"sync"
 
-	"gitlab.com/tehidev/tbot/language"
+	"gitlab.com/tehidev/lib/tbot/language"
 )
 
 type Handler func(ctx *Context) error

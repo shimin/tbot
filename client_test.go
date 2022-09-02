@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"gitlab.com/tehidev/tbot"
+	"gitlab.com/tehidev/lib/tbot"
 )
 
 func TestClient(t *testing.T) {
