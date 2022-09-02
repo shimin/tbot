@@ -3,6 +3,8 @@ package tbot
 import (
 	"sync"
 
+	"gitlab.com/tehidev/go/helpers"
+
 	"gitlab.com/tehidev/go/tbot/language"
 )
 
@@ -22,7 +24,7 @@ type Runtime struct {
 	actions map[string]Action
 
 	wg sync.WaitGroup
-	mx *multiMutex
+	mx *helpers.ValueMutex
 }
 
 func (r *Runtime) Wait() {

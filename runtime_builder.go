@@ -6,6 +6,8 @@ import (
 	"io/ioutil"
 	"log"
 
+	"gitlab.com/tehidev/go/helpers"
+
 	"gitlab.com/tehidev/go/tbot/language"
 )
 
@@ -25,7 +27,7 @@ func NewRuntime() *RuntimeBuilder {
 		},
 		actions: make(map[string]Action),
 
-		mx: newMultiMutex(),
+		mx: helpers.NewValueMutex(),
 	}}
 }
 
