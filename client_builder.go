@@ -7,20 +7,17 @@ import (
 )
 
 func NewClient() *ClientBuilder {
+	ctx, ctxCancel := context.WithCancel(context.Background())
 	return &ClientBuilder{c: &Client{
-		ctx:      context.TODO(),
-		http:     http.DefaultClient,
-		endPoint: "https://api.telegram.org",
+		ctx:       ctx,
+		ctxCancel: ctxCancel,
+		http:      http.DefaultClient,
+		endPoint:  "https://api.telegram.org",
 	}}
 }
 
 type ClientBuilder struct {
 	c *Client
-}
-
-func (b *ClientBuilder) WithContext(ctx context.Context) *ClientBuilder {
-	b.c.ctx = ctx
-	return b
 }
 
 func (b *ClientBuilder) WithHTTPClient(client *http.Client) *ClientBuilder {
@@ -40,8 +37,6 @@ func (b *ClientBuilder) WithAccessToken(accessToken string) *ClientBuilder {
 
 func (b *ClientBuilder) Build() (*Client, error) {
 	switch {
-	case b.c.ctx == nil:
-		return nil, errors.New("client.Context is no set")
 	case b.c.http == nil:
 		return nil, errors.New("client.HttpClient is no set")
 	case b.c.endPoint == "":

@@ -11,6 +11,7 @@ import (
 
 type Client struct {
 	ctx         context.Context
+	ctxCancel   context.CancelFunc
 	http        *http.Client
 	endPoint    string
 	accessToken string
@@ -19,6 +20,10 @@ type Client struct {
 type fileRequest interface {
 	IsMultipart() bool
 	MultipartForm() (data []byte, ctype string, err error)
+}
+
+func (c *Client) Stop() {
+	c.ctxCancel()
 }
 
 func (c *Client) Do(method string, src, dst interface{}) (err error) {

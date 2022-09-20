@@ -70,12 +70,12 @@ import (
 
 func main() {
     client, err := tbot.NewClient().
-        // WithContext(ctx).
         // WithEndPoint("https://api.telegram.org").
         // WithHTTPClient(http.DefaultClient).
         WithAccessToken(os.Getenv("ACCESS_TOKEN")).
         Build()
     check(err)
+    defer client.Stop()
 
     fileData, err := ioutil.ReadFile("README.md")
     check(err)
