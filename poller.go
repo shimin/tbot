@@ -35,7 +35,10 @@ func (p *Poller) Stop() {
 func (p *Poller) startListenUpdates(lastUpdate int64) {
 	defer close(p.stop)
 
-	updateRequest := &RequestGetUpdates{Timeout: 10, Limit: p.pollLimit}
+	updateRequest := &RequestGetUpdates{
+		Timeout: int64(p.pollTimeout / time.Second),
+		Limit:   p.pollLimit,
+	}
 
 	for !p.done {
 		updateRequest.Offset = lastUpdate + 1
