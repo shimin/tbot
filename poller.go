@@ -1,6 +1,10 @@
 package tbot
 
-import "time"
+import (
+	"context"
+	"errors"
+	"time"
+)
 
 type Poller struct {
 	done bool
@@ -45,6 +49,9 @@ func (p *Poller) startListenUpdates(lastUpdate int64) {
 
 		updates, err := p.client.GetUpdates(updateRequest)
 		if err != nil {
+			if errors.Is(err, context.Canceled) {
+				break
+			}
 			p.handler.OnTBotError(err)
 			time.Sleep(p.failTimeout)
 			continue
