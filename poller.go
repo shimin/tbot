@@ -68,7 +68,9 @@ func (p *Poller) startListenUpdates(lastUpdate int64) {
 			}
 			if u.UpdateID > lastUpdate {
 				lastUpdate = u.UpdateID
-				p.storage.PutLastUpdate(lastUpdate)
+				if err = p.storage.PutLastUpdate(lastUpdate); err != nil {
+					p.handler.OnTBotError(err)
+				}
 			}
 		}
 	}

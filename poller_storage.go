@@ -2,7 +2,7 @@ package tbot
 
 type PollerStorage interface {
 	GetLastUpdate() (int64, error)
-	PutLastUpdate(id int64)
+	PutLastUpdate(id int64) error
 }
 
 func newPollerEmptyStorage() PollerStorage {
@@ -13,4 +13,4 @@ type pollerEmptyStorage struct{}
 
 func (s *pollerEmptyStorage) GetLastUpdate() (int64, error) { return 0, nil }
 
-func (s *pollerEmptyStorage) PutLastUpdate(id int64) {}
+func (s *pollerEmptyStorage) PutLastUpdate(id int64) error { return nil }
