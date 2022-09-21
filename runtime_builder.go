@@ -93,7 +93,7 @@ func (b *RuntimeBuilder) Build() (*Runtime, error) {
 		return nil, errors.New("runtime.Description is no set")
 	}
 
-	if !b.r.desc.HasLanguage(b.r.defaultLanguage) {
+	if len(b.r.desc.Languages) > 0 && !b.r.desc.HasLanguage(b.r.defaultLanguage) {
 		return nil, errors.New("runtime.DefaultLanguage not found in description")
 	}
 
