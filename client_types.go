@@ -1536,6 +1536,9 @@ type Update struct {
 }
 
 func (u *Update) User() *User {
+	if u == nil {
+		return nil
+	}
 	switch {
 	case u.Message != nil:
 		return u.Message.From
@@ -1569,6 +1572,9 @@ func (u *Update) User() *User {
 }
 
 func (u *Update) Chat() *Chat {
+	if u == nil {
+		return nil
+	}
 	switch {
 	case u.Message != nil:
 		return u.Message.Chat
