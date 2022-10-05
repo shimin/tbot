@@ -69,7 +69,8 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 	defer r.mx.Lock(chat.ID)()
 
 	if update.MyChatMember != nil && update.MyChatMember.NewChatMember != nil {
-		if update.MyChatMember.NewChatMember.Status == ChatMemberBanned {
+		switch update.MyChatMember.NewChatMember.Status {
+		case ChatMemberLeft, ChatMemberBanned:
 			return r.storage.DelCursor(chat.ID)
 		}
 	}
