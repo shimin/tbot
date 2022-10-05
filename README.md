@@ -351,6 +351,7 @@ func main() {
     // your implementation RuntimeStorage:
     //
     // - GetCursor(chatID int64) (*Cursor, error)
+    // - DelCursor(chatID int64) error
     // - PutCursor(*Cursor) error
     //
     // - GetString(chatID int64, key string) (string, error)

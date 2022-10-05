@@ -2,6 +2,7 @@ package tbot
 
 type RuntimeStorage interface {
 	GetCursor(chatID int64) (*Cursor, error)
+	DelCursor(chatID int64) error
 	PutCursor(*Cursor) error
 
 	GetString(chatID int64, key string) (string, error)
@@ -28,6 +29,11 @@ type runtimeMemoryKey struct {
 
 func (s *runtimeMemoryStorage) GetCursor(chatID int64) (*Cursor, error) {
 	return s.cursors[chatID], nil
+}
+
+func (s *runtimeMemoryStorage) DelCursor(chatID int64) error {
+	delete(s.cursors, chatID)
+	return nil
 }
 
 func (s *runtimeMemoryStorage) PutCursor(cursor *Cursor) error {
