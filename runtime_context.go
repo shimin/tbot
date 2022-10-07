@@ -21,6 +21,10 @@ type Context struct {
 	nextStory string
 }
 
+func (ctx *Context) HasUpdate() bool {
+	return ctx.Update != nil
+}
+
 func (ctx *Context) Param(key string) string {
 	return ctx.Params[key]
 }

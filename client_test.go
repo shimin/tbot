@@ -34,8 +34,8 @@ func TestClient(t *testing.T) {
 		assert.NoError(t, err)
 
 		for _, u := range updates {
-			if u.UpdateID > offset {
-				offset = u.UpdateID
+			if u.ID > offset {
+				offset = u.ID
 			}
 
 			if u.Message == nil {
