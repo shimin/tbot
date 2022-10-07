@@ -84,6 +84,9 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 		}
 	}
 	if cursor == nil {
+		if update.Message != nil && update.Message.LeftChatMember != nil {
+			return nil
+		}
 		cursor = &Cursor{
 			New:        true,
 			ChatID:     chat.ID,
