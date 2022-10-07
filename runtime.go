@@ -163,9 +163,6 @@ func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
 
 			cursor.ActionName = line.ActionName
 
-			if err := r.storage.PutCursor(cursor); err != nil {
-				return err
-			}
 			return r.serveCursor(cursor, nil)
 		}
 		return r.moveToDefaultStory(cursor, nil)
