@@ -1537,9 +1537,6 @@ type Update struct {
 }
 
 func (u *Update) User() *User {
-	if u == nil {
-		return nil
-	}
 	switch {
 	case u.Message != nil:
 		return u.Message.From
@@ -1573,9 +1570,6 @@ func (u *Update) User() *User {
 }
 
 func (u *Update) Chat() *Chat {
-	if u == nil {
-		return nil
-	}
 	switch {
 	case u.Message != nil:
 		return u.Message.Chat
@@ -1597,6 +1591,13 @@ func (u *Update) Chat() *Chat {
 		return u.ChatJoinRequest.Chat
 	}
 	return nil
+}
+
+func (u *Update) MessageText() string {
+	if u.Message == nil {
+		return ""
+	}
+	return u.Message.Text
 }
 
 type ChatAction string
