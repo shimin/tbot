@@ -68,11 +68,14 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 	chat := update.Chat()
 	defer r.mx.Lock(chat.ID)()
 
-	if update.MyChatMember != nil && update.MyChatMember.NewChatMember != nil {
-		switch update.MyChatMember.NewChatMember.Status {
-		case ChatMemberLeft, ChatMemberBanned:
-			return r.storage.DelCursor(chat.ID)
+	if update.MyChatMember != nil {
+		if update.MyChatMember.NewChatMember != nil {
+			switch update.MyChatMember.NewChatMember.Status {
+			case ChatMemberLeft, ChatMemberBanned:
+				return r.storage.DelCursor(chat.ID)
+			}
 		}
+		return nil
 	}
 
 	cursor, err := r.storage.GetCursor(chat.ID)
