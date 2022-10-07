@@ -1,6 +1,7 @@
 package tbot
 
 import (
+	"context"
 	"sync"
 
 	"gitlab.com/tehidev/go/tbot/language"
@@ -13,6 +14,7 @@ type ActionParams map[string]string
 type Runtime struct {
 	desc *Description
 
+	context context.Context
 	storage RuntimeStorage
 
 	defaultLanguage language.Code
@@ -146,10 +148,11 @@ func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
 	action := r.actions[line.ActionName]
 
 	ctx := &Context{
-		runtime: r,
+		Context: r.context,
 		Cursor:  cursor,
 		Update:  update,
 		Params:  line.ActionParams[cursor.Language],
+		runtime: r,
 	}
 
 	if err := action(ctx); err != nil {

@@ -1,6 +1,7 @@
 package tbot
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"strconv"
@@ -8,6 +9,7 @@ import (
 )
 
 type Context struct {
+	context.Context
 	*Cursor
 
 	Update *Update

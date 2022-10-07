@@ -366,6 +366,7 @@ func main() {
     runtime, err := tbot.NewRuntime().
         // WithStorage(storage).
         // WithDescriptionData([]byte("yaml file data")).
+        // WithContext(context.Background()).
         WithDescriptionFile("runtime_test_script.yml").
         WithDefaultLanguage(language.English).
         WithErrorHandler(errorHandler).

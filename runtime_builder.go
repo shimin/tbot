@@ -1,6 +1,7 @@
 package tbot
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/ioutil"
@@ -18,6 +19,7 @@ type RuntimeBuilder struct {
 
 func NewRuntime() *RuntimeBuilder {
 	return &RuntimeBuilder{r: &Runtime{
+		context:         context.Background(),
 		storage:         newRuntimeMemoryStorage(),
 		defaultLanguage: language.English,
 		printError: func(err error) {
@@ -27,6 +29,11 @@ func NewRuntime() *RuntimeBuilder {
 
 		mx: newValueMutex(),
 	}}
+}
+
+func (b *RuntimeBuilder) WithContext(ctx context.Context) *RuntimeBuilder {
+	b.r.context = ctx
+	return b
 }
 
 func (b *RuntimeBuilder) WithStorage(storage RuntimeStorage) *RuntimeBuilder {
