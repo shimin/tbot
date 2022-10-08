@@ -118,7 +118,7 @@ func actionSelectUserLanguage(client *tbot.Client) tbot.Action {
 		}
 
 		if q := ctx.Update.CallbackQuery; q != nil {
-			client.SendCallbackQueryAnswer(&tbot.RequestCallbackQueryAnswer{ID: q.ID})
+			client.AnswerCallbackQuery(&tbot.RequestAnswerCallbackQuery{ID: q.ID})
 
 			if lastMsgID, err := ctx.GetInt64(lastMsgKey); err == nil {
 				client.EditMessageReplyMarkup(&tbot.RequestEditMessageReplyMarkup{
@@ -264,7 +264,7 @@ func actionSetCommandsAndListen(client *tbot.Client) tbot.Action {
 		}
 
 		if q := ctx.Update.CallbackQuery; q != nil {
-			client.SendCallbackQueryAnswer(&tbot.RequestCallbackQueryAnswer{ID: q.ID})
+			client.AnswerCallbackQuery(&tbot.RequestAnswerCallbackQuery{ID: q.ID})
 
 			switch q.Data {
 			case "+", "-", "*", "/":
@@ -302,14 +302,14 @@ func actionSetCommandsAndListen(client *tbot.Client) tbot.Action {
 }
 
 func deleteChatCommands(client *tbot.Client, ctx *tbot.Context) error {
-	return client.DeleteCommands(&tbot.RequestDeleteCommands{Scope: &tbot.BotCommandScope{
+	return client.DeleteMyCommands(&tbot.RequestDeleteMyCommands{Scope: &tbot.BotCommandScope{
 		ChatID: ctx.ChatID,
 		Type:   tbot.BotCommandScopeTypeChat,
 	}})
 }
 
 func setChatCommands(client *tbot.Client, ctx *tbot.Context, commands []*tbot.BotCommand) error {
-	return client.SetCommands(&tbot.RequestSetCommands{
+	return client.SetMyCommands(&tbot.RequestSetMyCommands{
 		Scope: &tbot.BotCommandScope{
 			ChatID: ctx.ChatID,
 			Type:   tbot.BotCommandScopeTypeChat,

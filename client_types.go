@@ -1414,9 +1414,71 @@ type PassportData struct {
 	Credentials *EncryptedCredentials `json:"credentials"`
 }
 
+type EncryptedPassportElementType string
+
+const (
+	EncryptedPassportElementPersonalDetails       EncryptedPassportElementType = "personal_details”"
+	EncryptedPassportElementPassport              EncryptedPassportElementType = "passport”"
+	EncryptedPassportElementDriverLicense         EncryptedPassportElementType = "driver_license”"
+	EncryptedPassportElementIdentityCard          EncryptedPassportElementType = "identity_card”"
+	EncryptedPassportElementInternalPassport      EncryptedPassportElementType = "internal_passport”"
+	EncryptedPassportElementAddress               EncryptedPassportElementType = "address”"
+	EncryptedPassportElementUtilityBill           EncryptedPassportElementType = "utility_bill”"
+	EncryptedPassportElementBankStatement         EncryptedPassportElementType = "bank_statement”"
+	EncryptedPassportElementRentalAgreement       EncryptedPassportElementType = "rental_agreement”"
+	EncryptedPassportElementPassportRegistration  EncryptedPassportElementType = "passport_registration”"
+	EncryptedPassportElementTemporaryRegistration EncryptedPassportElementType = "temporary_registration”"
+	EncryptedPassportElementPhoneNumber           EncryptedPassportElementType = "phone_number”"
+	EncryptedPassportElementEmail                 EncryptedPassportElementType = "email”"
+)
+
+type EncryptedPassportElementData string
+
+const (
+	EncryptedPassportElementDataPersonalDetails  EncryptedPassportElementData = "personal_details"
+	EncryptedPassportElementDataPassport         EncryptedPassportElementData = "passport"
+	EncryptedPassportElementDataDriverLicense    EncryptedPassportElementData = "driver_license"
+	EncryptedPassportElementDataIdentityCard     EncryptedPassportElementData = "identity_card"
+	EncryptedPassportElementDataInternalPassport EncryptedPassportElementData = "internal_passport"
+	EncryptedPassportElementDataAddress          EncryptedPassportElementData = "address"
+)
+
+// Describes documents or other Telegram Passport elements shared with the bot by the user
 type EncryptedPassportElement struct {
-	// TODO: implement
-	// https://core.telegram.org/bots/api#encryptedpassportelement
+	// Element type.
+	// One of “personal_details”, “passport”, “driver_license”, “identity_card”, “internal_passport”, “address”,
+	// “utility_bill”, “bank_statement”, “rental_agreement”, “passport_registration”, “temporary_registration”, “phone_number”, “email”
+	Type EncryptedPassportElementType `json:"type"`
+	// Optional. Base64-encoded encrypted Telegram Passport element data provided by the user,
+	// available for “personal_details”, “passport”, “driver_license”, “identity_card”, “internal_passport” and “address” types.
+	// Can be decrypted and verified using the accompanying EncryptedCredentials.
+	Data EncryptedPassportElementData `json:"data"`
+	// Optional. User's verified phone number, available only for “phone_number” type
+	PhoneNumber string `json:"phone_number"`
+	// Optional. User's verified email address, available only for “email” type
+	Email string `json:"email"`
+	// Optional. Array of encrypted files with documents provided by the user, available for “utility_bill”, “bank_statement”,
+	// “rental_agreement”, “passport_registration” and “temporary_registration” types.
+	// Files can be decrypted and verified using the accompanying EncryptedCredentials.
+	Files []*PassportFile `json:"files"`
+	// Optional. Encrypted file with the front side of the document, provided by the user.
+	// Available for “passport”, “driver_license”, “identity_card” and “internal_passport”.
+	// The file can be decrypted and verified using the accompanying EncryptedCredentials.
+	FrontSide *PassportFile `json:"front_side"`
+	// Optional. Encrypted file with the reverse side of the document, provided by the user. Available for “driver_license” and “identity_card”.
+	// The file can be decrypted and verified using the accompanying EncryptedCredentials.
+	ReverseSide *PassportFile `json:"reverse_side"`
+	// Optional. Encrypted file with the selfie of the user holding a document, provided by the user;
+	// available for “passport”, “driver_license”, “identity_card” and “internal_passport”.
+	// The file can be decrypted and verified using the accompanying EncryptedCredentials.
+	Selfie PassportFile `json:"selfie"`
+	// Optional. Array of encrypted files with translated versions of documents provided by the user.
+	// Available if requested for “passport”, “driver_license”, “identity_card”, “internal_passport”, “utility_bill”,
+	// “bank_statement”, “rental_agreement”, “passport_registration” and “temporary_registration” types.
+	// Files can be decrypted and verified using the accompanying EncryptedCredentials.
+	Translation []*PassportFile `json:"translation"`
+	// Base64-encoded element hash for using in PassportElementErrorUnspecified
+	Hash string `json:"hash"`
 }
 
 // Describes data required for decrypting and authenticating EncryptedPassportElement.
@@ -1428,6 +1490,64 @@ type EncryptedCredentials struct {
 	Hash string `json:"hash"`
 	// Base64-encoded secret, encrypted with the bot's public RSA key, required for data decryption
 	Secret string `json:"secret"`
+}
+
+// This object represents a file uploaded to Telegram Passport.
+// Currently all Telegram Passport files are in JPEG format when decrypted and don't exceed 10MB
+type PassportFile struct {
+	// Identifier for this file, which can be used to download or reuse the file
+	FileID string `json:"file_id"`
+	// Unique identifier for this file, which is supposed to be the same over time and for different bots. Can't be used to download or reuse the file.
+	FileUniqueID string `json:"file_unique_id"`
+	// File size in bytes
+	FileSize int64 `json:"file_size"`
+	// Unix time when the file was uploaded
+	FileDate Unix `json:"file_date"`
+}
+
+type PassportElementErrorType string
+
+const (
+	PassportElementErrorPersonalDetails       PassportElementErrorType = "personal_details"
+	PassportElementErrorPassport              PassportElementErrorType = "passport"
+	PassportElementErrorDriverLicense         PassportElementErrorType = "driver_license"
+	PassportElementErrorIdentityCard          PassportElementErrorType = "identity_card"
+	PassportElementErrorInternalPassport      PassportElementErrorType = "internal_passport"
+	PassportElementErrorAddress               PassportElementErrorType = "address"
+	PassportElementErrorUtilityBill           PassportElementErrorType = "utility_bill"
+	PassportElementErrorBankStatement         PassportElementErrorType = "bank_statement"
+	PassportElementErrorRentalAgreement       PassportElementErrorType = "rental_agreement"
+	PassportElementErrorPassportRegistration  PassportElementErrorType = "passport_registration"
+	PassportElementErrorTemporaryRegistration PassportElementErrorType = "temporary_registration"
+)
+
+// This object represents an error in the Telegram Passport element which was submitted that should be resolved by the user. It should be one of:
+// - PassportElementErrorDataField
+// - PassportElementErrorFrontSide
+// - PassportElementErrorReverseSide
+// - PassportElementErrorSelfie
+// - PassportElementErrorFile
+// - PassportElementErrorFiles
+// - PassportElementErrorTranslationFile
+// - PassportElementErrorTranslationFiles
+// - PassportElementErrorUnspecified
+type PassportElementError struct {
+	// Error source, must be data
+	Source string `json:"source"`
+	// The section of the user's Telegram Passport which has the error
+	Type PassportElementErrorType `json:"type"`
+	// Name of the data field which has the error
+	FieldName string `json:"field_name"`
+	// Base64-encoded data hash
+	DataHash string `json:"data_hash"`
+	// Base64-encoded hash of the file with the front side of the document
+	FileHash string `json:"file_hash"`
+	// List of base64-encoded file hashes
+	FileHashes []string `json:"file_hashes"`
+	// Base64-encoded element hash
+	ElementHash string `json:"element_hash"`
+	// Error message
+	Message string `json:"message"`
 }
 
 // This object represents an incoming inline query.
@@ -1462,32 +1582,6 @@ type ChosenInlineResult struct {
 	InlineMessageID string `json:"inline_message_id,omitempty"`
 	// The query that was used to obtain the result
 	Query string `json:"query,omitempty"`
-}
-
-// If you sent an invoice requesting a shipping address and the parameter is_flexible was specified, the Bot API will
-// send an Update with a shipping_query field to the bot. Use this method to reply to shipping queries. On success, True is returned.
-type AnswerShippingQuery struct {
-	//	Unique identifier for the query to be answered
-	ShippingQueryID string `json:"shipping_query_id"`
-	// Specify True if delivery to the specified address is possible and False if there are any problems (for example, if delivery to the specified address is not possible)
-	OK bool `json:"ok"`
-	// Optional. Required if ok is True. A JSON-serialized array of available shipping options.
-	ShippingOptions []*ShippingOption `json:"shipping_options"`
-	// Optional. Required if ok is False. Error message in human readable form that explains why it is impossible to complete the order
-	// (e.g. "Sorry, delivery to your desired address is unavailable'). Telegram will display this message to the user.
-	ErrorMessage string `json:"error_message"`
-}
-
-// Once the user has confirmed their payment and shipping details, the Bot API sends the final confirmation in the form of
-// an Update with the field pre_checkout_query. Use this method to respond to such pre-checkout queries.
-// On success, True is returned. Note: The Bot API must receive an answer within 10 seconds after the pre-checkout query was sent.
-type AnswerPreCheckoutQuery struct {
-	//	Unique identifier for the query to be answered
-	PreCheckoutQueryID string `json:"pre_checkout_query_id"`
-	// Specify True if everything is alright (goods are available, etc.) and the bot is ready to proceed with the order. Use False if there are any problems.
-	OK bool `json:"ok"`
-	// Optional. Required if ok is False. Error message in human readable form that explains the reason for failure to proceed with the checkout (e.g. "Sorry, somebody just bought the last of our amazing black T-shirts while you were busy filling out your payment details. Please choose a different color or garment!"). Telegram will display this message to the user.
-	ErrorMessage string `json:"error_message"`
 }
 
 // Contains information about an inline message sent by a Web App on behalf of a user.

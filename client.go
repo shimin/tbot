@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/ioutil"
 	"net/http"
+	"strconv"
 )
 
 type Client struct {
@@ -83,6 +84,18 @@ func (c *Client) Do(method string, src, dst interface{}) (err error) {
 		*v = result.Result
 	case *string:
 		*v = string(result.Result)
+	case *int:
+		i, err := strconv.Atoi(string(result.Result))
+		if err != nil {
+			return &ErrClient{Err: err, Code: res.StatusCode, Method: method, Details: "strconv.Atoi(response.Result)"}
+		}
+		*v = i
+	case *int64:
+		i, err := strconv.ParseInt(string(result.Result), 10, 64)
+		if err != nil {
+			return &ErrClient{Err: err, Code: res.StatusCode, Method: method, Details: "strconv.ParseInt(response.Result)"}
+		}
+		*v = i
 	default:
 		if err = json.Unmarshal(result.Result, dst); err != nil {
 			return &ErrClient{Err: err, Code: res.StatusCode, Method: method, Details: "json.Unmarshal(response.Result)"}
