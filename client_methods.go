@@ -101,15 +101,6 @@ func (c *Client) UnpinAllChatMessages(req *RequestUnpinAllChatMessages) error {
 	return c.Do("unpinAllChatMessages", req, nil)
 }
 
-func (c *Client) LeaveChat(req *RequestLeaveChat) error {
-	return c.Do("leaveChat", req, nil)
-}
-
-func (c *Client) GetChat(req *RequestGetChat) (*Chat, error) {
-	var res Chat
-	return &res, c.Do("getChat", req, &res)
-}
-
 func (c *Client) EditMessageText(req *RequestEditMessageText) (*Message, error) {
 	var res Message
 	return &res, c.Do("editMessageText", req, &res)
@@ -179,4 +170,28 @@ func (c *Client) DeleteCommands(req *RequestDeleteCommands) error {
 func (c *Client) GetCommands(req *RequestGetCommands) ([]*BotCommand, error) {
 	var res []*BotCommand
 	return res, c.Do("getMyCommands", req, &res)
+}
+
+func (c *Client) LeaveChat(req *RequestLeaveChat) error {
+	return c.Do("leaveChat", req, nil)
+}
+
+func (c *Client) GetChat(req *RequestGetChat) (*Chat, error) {
+	var res Chat
+	return &res, c.Do("getChat", req, &res)
+}
+
+func (c *Client) GetChatAdministrators(req *RequestGetChatAdministrators) ([]*ChatMember, error) {
+	var res []*ChatMember
+	return res, c.Do("getChatAdministrators", req, &res)
+}
+
+func (c *Client) GetChatMemberCount(req *RequestGetChatMemberCount) (int, error) {
+	var res int
+	return res, c.Do("getChatMemberCount", req, &res)
+}
+
+func (c *Client) GetChatMember(req *RequestGetChatMember) (*ChatMember, error) {
+	var res ChatMember
+	return &res, c.Do("getChatMember", req, &res)
 }

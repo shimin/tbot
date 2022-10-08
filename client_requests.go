@@ -756,3 +756,26 @@ type RequestGetCommands struct {
 	// Optional. A two-letter ISO 639-1 language code or an empty string
 	LanguageCode language.Code `json:"language_code,omitempty"`
 }
+
+// Use this method to get a list of administrators in a chat, which aren't bots.
+// Returns an Array of ChatMember objects.
+type RequestGetChatAdministrators struct {
+	// Unique identifier for the target chat of the target supergroup or channel
+	ChatID int64 `json:"chat_id"`
+}
+
+// Use this method to get the number of members in a chat.
+// Returns Int on success
+type RequestGetChatMemberCount struct {
+	// Unique identifier for the target chat of the target supergroup or channel
+	ChatID int64 `json:"chat_id"`
+}
+
+// Use this method to get information about a member of a chat.
+// Returns a ChatMember object on success
+type RequestGetChatMember struct {
+	// Unique identifier for the target chat of the target supergroup or channel
+	ChatID int64 `json:"chat_id"`
+	// Unique identifier of the target user
+	UserID int64 `json:"user_id"`
+}
