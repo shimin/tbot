@@ -779,3 +779,12 @@ type RequestGetChatMember struct {
 	// Unique identifier of the target user
 	UserID int64 `json:"user_id"`
 }
+
+type RequestGetUserProfilePhotos struct {
+	// Unique identifier of the target user
+	UserID int64 `json:"user_id"`
+	// Optional. Sequential number of the first photo to be returned. By default, all photos are returned.
+	Offset int `json:"offset"`
+	// Optional. Limits the number of photos to be retrieved. Values between 1-100 are accepted. Defaults to 100.
+	Limit int `json:"limit"`
+}

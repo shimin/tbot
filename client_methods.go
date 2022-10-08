@@ -195,3 +195,8 @@ func (c *Client) GetChatMember(req *RequestGetChatMember) (*ChatMember, error) {
 	var res ChatMember
 	return &res, c.Do("getChatMember", req, &res)
 }
+
+func (c *Client) GetUserProfilePhotos(req *RequestGetUserProfilePhotos) (UserProfilePhotos, error) {
+	var res UserProfilePhotos
+	return res, c.Do("getUserProfilePhotos", req, &res)
+}
