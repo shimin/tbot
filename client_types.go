@@ -1688,10 +1688,17 @@ func (u *Update) Chat() *Chat {
 }
 
 func (u *Update) MessageText() string {
-	if u.Message == nil {
-		return ""
+	if u.Message != nil {
+		return u.Message.Text
 	}
-	return u.Message.Text
+	return ""
+}
+
+func (u *Update) CallbackData() string {
+	if u.CallbackQuery != nil {
+		return u.CallbackQuery.Data
+	}
+	return ""
 }
 
 type ChatAction string
