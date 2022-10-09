@@ -90,6 +90,18 @@ func (ctx *Context) PutInt(key string, val int) error {
 	return ctx.PutString(key, strconv.Itoa(val))
 }
 
+func (ctx *Context) GetBool(key string) (bool, error) {
+	s, err := ctx.GetString(key)
+	if err != nil {
+		return false, err
+	}
+	return strconv.ParseBool(s)
+}
+
+func (ctx *Context) PutBool(key string, val bool) error {
+	return ctx.PutString(key, strconv.FormatBool(val))
+}
+
 func (ctx *Context) PutObject(key string, obj interface{}) error {
 	data, err := json.Marshal(obj)
 	if err != nil {
