@@ -308,9 +308,9 @@ type MessageEntity struct {
 	// Type of the entity
 	Type MessageEntityType `json:"type"`
 	// Offset in UTF-16 code units to the start of the entity
-	Offset int64 `json:"offset,omitempty"`
+	Offset int `json:"offset,omitempty"`
 	// Length of the entity in UTF-16 code units
-	Length int64 `json:"length,omitempty"`
+	Length int `json:"length,omitempty"`
 	// Optional. For “text_link” only, url that will be opened after user taps on the text
 	URL string `json:"url,omitempty"`
 	// Optional. For “text_mention” only, the mentioned user
