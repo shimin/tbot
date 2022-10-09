@@ -267,6 +267,12 @@ func (c *Client) AnswerCallbackQuery(req *RequestAnswerCallbackQuery) error {
 	return c.Do("answerCallbackQuery", req, nil)
 }
 
+func (c *Client) AnswerCallbackByUpdate(u *Update) error {
+	return c.AnswerCallbackQuery(&RequestAnswerCallbackQuery{
+		ID: u.CallbackQuery.ID,
+	})
+}
+
 func (c *Client) SetMyCommands(req *RequestSetMyCommands) error {
 	return c.Do("setMyCommands", req, nil)
 }
