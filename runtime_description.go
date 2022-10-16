@@ -11,15 +11,15 @@ import (
 )
 
 const (
-	StartStory   = "start"
-	DefaultStory = "default"
+	StartBranch   = "start"
+	DefaultBranch = "default"
 )
 
 type Description struct {
-	FileStories map[string][]interface{}            `yaml:"stories"`
-	FileStrings map[string]map[language.Code]string `yaml:"strings"`
+	FileBranches map[string][]interface{}            `yaml:"branches"`
+	FileStrings  map[string]map[language.Code]string `yaml:"strings"`
 
-	Stories map[string][]*StoryLine `yaml:"-"`
+	Branches map[string][]*BranchLine `yaml:"-"`
 
 	Actions   []string        `yaml:"-"`
 	Languages []language.Code `yaml:"-"`
@@ -27,8 +27,8 @@ type Description struct {
 	DefaultLanguage language.Code
 }
 
-func (d *Description) HasStory(storyName string) bool {
-	_, ok := d.Stories[storyName]
+func (d *Description) HasBranch(branchName string) bool {
+	_, ok := d.Branches[branchName]
 	return ok
 }
 
@@ -50,9 +50,9 @@ func (d *Description) HasLanguage(code language.Code) bool {
 	return false
 }
 
-type StoryLine struct {
-	IsStory      bool
-	StoryName    string
+type BranchLine struct {
+	IsBranch     bool
+	BranchName   string
 	ActionName   string
 	ActionParams map[language.Code]ActionParams
 }
@@ -64,43 +64,43 @@ func ParseDescription(data []byte, defaultLanguage language.Code) (*Description,
 		return nil, err
 	}
 
-	desc.Stories = make(map[string][]*StoryLine)
+	desc.Branches = make(map[string][]*BranchLine)
 	desc.Actions = []string{}
 	desc.Languages = []language.Code{}
 	desc.DefaultLanguage = defaultLanguage
 
-	if err := desc.checkExistingStory(StartStory); err != nil {
+	if err := desc.checkExistingBranch(StartBranch); err != nil {
 		return nil, err
 	}
-	if err := desc.checkExistingStory(DefaultStory); err != nil {
+	if err := desc.checkExistingBranch(DefaultBranch); err != nil {
 		return nil, err
 	}
 
 	desc.findStringsLanguages()
 
-	for storyName, rawLines := range desc.FileStories {
-		storyLines, err := desc.parseRawStoryLines(rawLines)
+	for branchName, rawLines := range desc.FileBranches {
+		branchLines, err := desc.parseRawBranchLines(rawLines)
 		if err != nil {
-			return nil, fmt.Errorf("story '%s': %s", storyName, err)
+			return nil, fmt.Errorf("branch '%s': %s", branchName, err)
 		}
-		desc.Stories[storyName] = storyLines
+		desc.Branches[branchName] = branchLines
 	}
 
-	if err := desc.checkStoriesLinks(); err != nil {
+	if err := desc.checkBranchesLinks(); err != nil {
 		return nil, err
 	}
 
 	return &desc, nil
 }
 
-func (d *Description) checkExistingStory(name string) error {
-	if lines, ok := d.FileStories[name]; ok {
+func (d *Description) checkExistingBranch(name string) error {
+	if lines, ok := d.FileBranches[name]; ok {
 		if len(lines) == 0 {
-			return fmt.Errorf("empty '%s' story", name)
+			return fmt.Errorf("empty '%s' branch", name)
 		}
 		return nil
 	}
-	return fmt.Errorf("need '%s' story", name)
+	return fmt.Errorf("need '%s' branch", name)
 }
 
 func (d *Description) findStringsLanguages() {
@@ -116,10 +116,10 @@ func (d *Description) findStringsLanguages() {
 	}
 }
 
-func (d *Description) parseRawStoryLines(rawLines []interface{}) ([]*StoryLine, error) {
-	lines := make([]*StoryLine, len(rawLines))
+func (d *Description) parseRawBranchLines(rawLines []interface{}) ([]*BranchLine, error) {
+	lines := make([]*BranchLine, len(rawLines))
 	for i, rawLine := range rawLines {
-		line, err := d.parseRawStoryLine(rawLine)
+		line, err := d.parseRawBranchLine(rawLine)
 		if err != nil {
 			return nil, fmt.Errorf("line %d: %s", i, err)
 		}
@@ -128,11 +128,11 @@ func (d *Description) parseRawStoryLines(rawLines []interface{}) ([]*StoryLine, 
 	return lines, nil
 }
 
-func (d *Description) parseRawStoryLine(rawLine interface{}) (*StoryLine, error) {
+func (d *Description) parseRawBranchLine(rawLine interface{}) (*BranchLine, error) {
 	if name, ok := rawLine.(string); ok {
-		line := &StoryLine{
-			IsStory:   true,
-			StoryName: name,
+		line := &BranchLine{
+			IsBranch:   true,
+			BranchName: name,
 		}
 		return line, nil
 	}
@@ -147,8 +147,8 @@ func (d *Description) parseRawStoryLine(rawLine interface{}) (*StoryLine, error)
 			if err != nil {
 				return nil, fmt.Errorf("action '%s': %s", actionName, err)
 			}
-			line := &StoryLine{
-				IsStory:      false,
+			line := &BranchLine{
+				IsBranch:     false,
 				ActionName:   actionName,
 				ActionParams: props,
 			}
@@ -205,16 +205,16 @@ func (d *Description) parseActionParams(actionAttributes interface{}) (map[langu
 	return nil, errors.New("invalid props")
 }
 
-func (d *Description) checkStoriesLinks() error {
-	for storyName, lines := range d.Stories {
+func (d *Description) checkBranchesLinks() error {
+	for branchName, lines := range d.Branches {
 		if len(lines) == 0 {
-			return fmt.Errorf("story '%s': doesn't have lines", storyName)
+			return fmt.Errorf("branch '%s': doesn't have lines", branchName)
 		}
 		for i, line := range lines {
-			if line.IsStory {
-				_, ok := d.Stories[line.StoryName]
+			if line.IsBranch {
+				_, ok := d.Branches[line.BranchName]
 				if !ok {
-					return fmt.Errorf("story '%s': line: '%d': story '%s' not found", storyName, i, line.StoryName)
+					return fmt.Errorf("branch '%s': line: '%d': branch '%s' not found", branchName, i, line.BranchName)
 				}
 			}
 		}

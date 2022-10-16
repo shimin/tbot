@@ -35,7 +35,7 @@ func (r *Runtime) OnTBotError(err error) {
 	r.printError(err)
 }
 
-func (r *Runtime) Call(chatID int64, storyName string) error {
+func (r *Runtime) Call(chatID int64, branchName string) error {
 	r.wg.Add(1)
 	defer r.wg.Done()
 
@@ -45,15 +45,15 @@ func (r *Runtime) Call(chatID int64, storyName string) error {
 	if err != nil {
 		return &ErrRuntime{
 			Err:    err,
-			Cursor: &Cursor{ChatID: chatID, StoryName: storyName},
+			Cursor: &Cursor{ChatID: chatID, BranchName: branchName},
 		}
 	}
 	if cursor == nil {
 		cursor = &Cursor{ChatID: chatID}
 	}
 
-	cursor.StoryName = storyName
-	cursor.StoryLine = 0
+	cursor.BranchName = branchName
+	cursor.BranchLine = 0
 	cursor.ActionName = ""
 
 	if err = r.storage.PutCursor(cursor); err != nil {
@@ -96,8 +96,8 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 			New:        true,
 			ChatID:     chat.ID,
 			Language:   update.User().LanguageCode,
-			StoryName:  StartStory,
-			StoryLine:  0,
+			BranchName: StartBranch,
+			BranchLine: 0,
 			ActionName: "",
 		}
 	}
@@ -116,24 +116,24 @@ func (r *Runtime) serveCursorWithError(cursor *Cursor, update *Update) error {
 }
 
 func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
-	var line *StoryLine
+	var line *BranchLine
 
-	lines, valid := r.desc.Stories[cursor.StoryName]
+	lines, valid := r.desc.Branches[cursor.BranchName]
 	if valid {
-		valid = cursor.StoryLine < len(lines)
+		valid = cursor.BranchLine < len(lines)
 		if valid {
-			line = lines[cursor.StoryLine]
+			line = lines[cursor.BranchLine]
 			if cursor.ActionName != "" {
 				valid = line.ActionName == cursor.ActionName
 			}
 		}
 	}
 	if !valid {
-		return r.moveToDefaultStory(cursor, update)
+		return r.moveToDefaultBranch(cursor, update)
 	}
 
-	if line.IsStory {
-		return r.moveToStory(line.StoryName, cursor, update)
+	if line.IsBranch {
+		return r.moveToBranch(line.BranchName, cursor, update)
 	}
 
 	if !r.desc.HasLanguage(cursor.Language) {
@@ -160,31 +160,31 @@ func (r *Runtime) serveCursor(cursor *Cursor, update *Update) error {
 	}
 
 	if ctx.nextLine {
-		cursor.StoryLine++
-		if cursor.StoryLine < len(lines) {
-			line = lines[cursor.StoryLine]
+		cursor.BranchLine++
+		if cursor.BranchLine < len(lines) {
+			line = lines[cursor.BranchLine]
 
 			cursor.ActionName = line.ActionName
 
 			return r.serveCursor(cursor, nil)
 		}
-		return r.moveToDefaultStory(cursor, nil)
+		return r.moveToDefaultBranch(cursor, nil)
 	}
 
-	if ctx.nextStory != "" {
-		return r.moveToStory(ctx.nextStory, cursor, nil)
+	if ctx.nextBranch != "" {
+		return r.moveToBranch(ctx.nextBranch, cursor, nil)
 	}
 
 	return nil
 }
 
-func (r *Runtime) moveToDefaultStory(cursor *Cursor, update *Update) error {
-	return r.moveToStory(DefaultStory, cursor, update)
+func (r *Runtime) moveToDefaultBranch(cursor *Cursor, update *Update) error {
+	return r.moveToBranch(DefaultBranch, cursor, update)
 }
 
-func (r *Runtime) moveToStory(storyName string, cursor *Cursor, update *Update) error {
-	cursor.StoryName = storyName
-	cursor.StoryLine = 0
+func (r *Runtime) moveToBranch(branchName string, cursor *Cursor, update *Update) error {
+	cursor.BranchName = branchName
+	cursor.BranchLine = 0
 	cursor.ActionName = ""
 
 	if update == nil {

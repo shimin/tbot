@@ -3,6 +3,7 @@ package tbot
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strconv"
 	"time"
@@ -17,8 +18,8 @@ type Context struct {
 
 	runtime *Runtime
 
-	nextLine  bool
-	nextStory string
+	nextLine   bool
+	nextBranch string
 }
 
 func (ctx *Context) NoUpdate() bool {
@@ -42,16 +43,19 @@ func (ctx *Context) Next() error {
 	return nil
 }
 
-func (ctx *Context) Jump(storyName string) error {
-	if !ctx.runtime.desc.HasStory(storyName) {
-		return fmt.Errorf("story '%s' not found", storyName)
+func (ctx *Context) Jump(branchName string) error {
+	if branchName == "" {
+		return errors.New("juml to empty branch")
 	}
-	ctx.nextStory = storyName
+	if !ctx.runtime.desc.HasBranch(branchName) {
+		return fmt.Errorf("branch '%s' not found", branchName)
+	}
+	ctx.nextBranch = branchName
 	return nil
 }
 
-func (ctx *Context) JumpParam(storyParamName string) error {
-	return ctx.Jump(ctx.Param(storyParamName))
+func (ctx *Context) JumpParam(branchNameParam string) error {
+	return ctx.Jump(ctx.Param(branchNameParam))
 }
 
 func (ctx *Context) Clear(key string) error {

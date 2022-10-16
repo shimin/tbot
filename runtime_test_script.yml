@@ -1,6 +1,6 @@
 # test calculator example
 
-stories:
+branches:
   default: # started on fail
     - listen
   start: # main entrypoint
