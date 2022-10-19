@@ -1341,3 +1341,21 @@ type RequestGetMyDefaultAdministratorRights struct {
 	// Otherwise, default administrator rights of the bot for groups and supergroups will be returned
 	ForChannels bool `json:"for_channels"`
 }
+
+// Use this method to send a game. On success, the sent Message is returned.
+type RequestSendGame struct {
+	// Unique identifier for the target chat
+	ChatID int64 `json:"chat_id"`
+	// Short name of the game, serves as the unique identifier for the game. Set up your games via @BotFather.
+	GameShortName string `json:"game_short_name"`
+	// Optional. Sends the message silently. Users will receive a notification with no sound.
+	DisableNotification bool `json:"disable_notification,omitempty"`
+	// Optional. Protects the contents of the sent message from forwarding and saving
+	ProtectContent bool `json:"protect_content,omitempty"`
+	// Optional. If the message is a reply, ID of the original message
+	ReplyToMessageID int64 `json:"reply_to_message_id,omitempty"`
+	// Optional. Pass True if the message should be sent even if the specified replied-to message is not found
+	Allow_sending_without_reply bool `json:"allow_sending_without_reply,omitempty"`
+	// Optional. A JSON-serialized object for an inline keyboard. If empty, one 'Play game_title' button will be shown. If not empty, the first button must launch the game.
+	ReplyMarkup *InlineKeyboardMarkup `json:"reply_markup,omitempty"`
+}

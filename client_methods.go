@@ -359,3 +359,8 @@ func (c *Client) AnswerPreCheckoutQuery(req *RequestAnswerPreCheckoutQuery) erro
 func (c *Client) SetPassportDataErrors(req *RequestSetPassportDataErrors) error {
 	return c.Do("setPassportDataErrors", req, nil)
 }
+
+func (c *Client) SendGame(req *RequestSendGame) (*Message, error) {
+	var res Message
+	return &res, c.Do("sendGame", req, &res)
+}
