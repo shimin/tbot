@@ -93,7 +93,6 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 			return nil
 		}
 		cursor = &Cursor{
-			New:        true,
 			ChatID:     chat.ID,
 			Language:   update.User().LanguageCode,
 			BranchName: StartBranch,
