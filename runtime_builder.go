@@ -100,10 +100,6 @@ func (b *RuntimeBuilder) Build() (*Runtime, error) {
 		return nil, errors.New("runtime.Description is no set")
 	}
 
-	if len(b.r.desc.Languages) > 0 && !b.r.desc.HasLanguage(b.r.defaultLanguage) {
-		return nil, errors.New("runtime.DefaultLanguage not found in description")
-	}
-
 	for _, actionName := range b.r.desc.Actions {
 		if _, ok := b.r.actions[actionName]; !ok {
 			return nil, fmt.Errorf("runtime.Action '%s' not found", actionName)

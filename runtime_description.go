@@ -64,11 +64,6 @@ func ParseDescription(data []byte, defaultLanguage language.Code) (*Description,
 		return nil, err
 	}
 
-	desc.Branches = make(map[string][]*BranchLine)
-	desc.Actions = []string{}
-	desc.Languages = []language.Code{}
-	desc.DefaultLanguage = defaultLanguage
-
 	if err := desc.checkExistingBranch(StartBranch); err != nil {
 		return nil, err
 	}
@@ -76,7 +71,13 @@ func ParseDescription(data []byte, defaultLanguage language.Code) (*Description,
 		return nil, err
 	}
 
-	desc.findStringsLanguages()
+	desc.Branches = make(map[string][]*BranchLine)
+	desc.Actions = []string{}
+	desc.DefaultLanguage = defaultLanguage
+
+	if err := desc.findLanguages(); err != nil {
+		return nil, err
+	}
 
 	for branchName, rawLines := range desc.FileBranches {
 		branchLines, err := desc.parseRawBranchLines(rawLines)
@@ -103,17 +104,25 @@ func (d *Description) checkExistingBranch(name string) error {
 	return fmt.Errorf("need '%s' branch", name)
 }
 
-func (d *Description) findStringsLanguages() {
+func (d *Description) findLanguages() error {
 	languages := map[language.Code]struct{}{}
 	for _, langValue := range d.FileStrings {
 		for lang := range langValue {
 			languages[lang] = struct{}{}
 		}
 	}
+
+	if len(languages) == 0 {
+		languages[d.DefaultLanguage] = struct{}{}
+	} else if _, ok := languages[d.DefaultLanguage]; !ok {
+		return fmt.Errorf("DefaultLanguage '%s' not found in description", d.DefaultLanguage)
+	}
+
 	d.Languages = make([]language.Code, 0, len(languages))
 	for lang := range languages {
 		d.Languages = append(d.Languages, lang)
 	}
+	return nil
 }
 
 func (d *Description) parseRawBranchLines(rawLines []interface{}) ([]*BranchLine, error) {
