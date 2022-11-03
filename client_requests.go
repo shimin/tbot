@@ -176,7 +176,7 @@ type RequestSendMessage struct {
 	// Optional. Mode for parsing entities in the message text. See formatting options for more details.
 	ParseMode string `json:"parse_mode,omitempty"`
 	// Optional. A JSON-serialized list of special entities that appear in message text, which can be specified instead of parse_mode
-	Entities []MessageEntity `json:"entities,omitempty"`
+	Entities []*MessageEntity `json:"entities,omitempty"`
 	// Optional. Disables link previews for links in this message
 	DisableWebPagePreview bool `json:"disable_web_page_preview,omitempty"`
 	// Optional. Sends the message silently. Users will receive a notification with no sound.
@@ -218,7 +218,7 @@ type RequestSendPhoto struct {
 	// Optional. Mode for parsing entities in the photo caption. See formatting options for more details.
 	ParseMode string `json:"parse_mode,omitempty"`
 	// Optional. A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode
-	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
+	CaptionEntities []*MessageEntity `json:"caption_entities,omitempty"`
 	// Optional. Sends the message silently. Users will receive a notification with no sound.
 	DisableNotification bool `json:"disable_notification,omitempty"`
 	// Optional. Protects the contents of the sent message from forwarding and saving
@@ -270,7 +270,7 @@ type RequestSendAudio struct {
 	// Optional. Mode for parsing entities in the audio caption. See formatting options for more details.
 	ParseMode string `json:"parse_mode,omitempty"`
 	// Optional. A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode
-	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
+	CaptionEntities []*MessageEntity `json:"caption_entities,omitempty"`
 	// Optional. Duration of the audio in seconds
 	Duration int64 `json:"duration,omitempty"`
 	// Optional. Performer
@@ -332,7 +332,7 @@ type RequestSendDocument struct {
 	// Optional. Mode for parsing entities in the document caption. See formatting options for more details.
 	ParseMode string `json:"parse_mode,omitempty"`
 	// Optional. A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode
-	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
+	CaptionEntities []*MessageEntity `json:"caption_entities,omitempty"`
 	// Optional. Disables automatic server-side content type detection for files uploaded using multipart/form-data
 	DisableContentTypeDetection bool `json:"disable_content_type_detection,omitempty"`
 	// Optional. Sends the message silently. Users will receive a notification with no sound.
@@ -394,7 +394,7 @@ type RequestSendVideo struct {
 	// Optional. Mode for parsing entities in the video caption. See formatting options for more details.
 	ParseMode string `json:"parse_mode,omitempty"`
 	// Optional. A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode
-	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
+	CaptionEntities []*MessageEntity `json:"caption_entities,omitempty"`
 	// Optional. Pass True, if the uploaded video is suitable for streaming
 	SupportsStreaming bool `json:"supports_streaming,omitempty"`
 	// Optional. Sends the message silently. Users will receive a notification with no sound.
@@ -633,7 +633,7 @@ type RequestEditMessageText struct {
 	// Optional. Mode for parsing entities in the message text. See formatting options for more details.
 	ParseMode string `json:"parse_mode,omitempty"`
 	// Optional. A JSON-serialized list of special entities that appear in message text, which can be specified instead of parse_mode
-	Entities []MessageEntity `json:"entities,omitempty"`
+	Entities []*MessageEntity `json:"entities,omitempty"`
 	// Optional. Disables link previews for links in this message
 	DisableWebPagePreview bool `json:"disable_web_page_preview,omitempty"`
 	// Optional. A JSON-serialized object for an inline keyboard.
@@ -654,7 +654,7 @@ type RequestEditMessageCaption struct {
 	// Optional. Mode for parsing entities in the message caption. See formatting options for more details.
 	ParseMode string `json:"parse_mode,omitempty"`
 	// Optional. A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode
-	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
+	CaptionEntities []*MessageEntity `json:"caption_entities,omitempty"`
 	// Optional. A JSON-serialized object for an inline keyboard.
 	ReplyMarkup *InlineKeyboardMarkup `json:"reply_markup,omitempty"`
 }
@@ -737,7 +737,7 @@ type RequestSendPoll struct {
 	// Optional. Mode for parsing entities in the explanation. See formatting options for more details.
 	ExplanationParseMode string `json:"explanation_parse_mode,omitempty"`
 	// Optional. A JSON-serialized list of special entities that appear in the poll explanation, which can be specified instead of parse_mode
-	ExplanationEntities []MessageEntity `json:"explanation_entities,omitempty"`
+	ExplanationEntities []*MessageEntity `json:"explanation_entities,omitempty"`
 	// Optional. Amount of time in seconds the poll will be active after creation, 5-600. Can't be used together with close_date.
 	OpenPeriod int64 `json:"open_period,omitempty"`
 	// Optional. Point in time (Unix timestamp) when the poll will be automatically closed. Must be at least 5 and no more than 600 seconds in the future. Can't be used together with open_period.
@@ -907,7 +907,7 @@ type RequestCopyMessage struct {
 	// Optional. Mode for parsing entities in the new caption. See formatting options for more details.
 	ParseMode string `json:"parse_mode"`
 	// Optional. A JSON-serialized list of special entities that appear in the new caption, which can be specified instead of parse_mode
-	CaptionEntities []MessageEntity `json:"caption_entities"`
+	CaptionEntities []*MessageEntity `json:"caption_entities"`
 	// Optional. Sends the message silently. Users will receive a notification with no sound.
 	DisableNotification bool `json:"disable_notification"`
 	// Optional. Protects the contents of the sent message from forwarding and saving
@@ -950,7 +950,7 @@ type RequestSendAnimation struct {
 	// Optional. Mode for parsing entities in the animation caption. See formatting options for more details.
 	ParseMode string `json:"parse_mode"`
 	// Optional. A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode
-	CaptionEntities []MessageEntity `json:"caption_entities"`
+	CaptionEntities []*MessageEntity `json:"caption_entities"`
 	// Optional. Sends the message silently. Users will receive a notification with no sound.
 	DisableNotification bool `json:"disable_notification"`
 	// Optional. Protects the contents of the sent message from forwarding and saving
@@ -981,7 +981,7 @@ type RequestSendVoice struct {
 	// Optional. Mode for parsing entities in the voice caption. See formatting options for more details.
 	ParseMode string `json:"parse_mode"`
 	// Optional. A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode
-	CaptionEntities []MessageEntity `json:"caption_entities"`
+	CaptionEntities []*MessageEntity `json:"caption_entities"`
 	// Optional. Duration of sent voice in seconds
 	Duration int `json:"duration"`
 	// Optional. Sends the message silently. Users will receive a notification with no sound.
