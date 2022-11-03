@@ -187,7 +187,7 @@ type Message struct {
 	// Optional. For text messages, the actual UTF-8 text of the message, 0-4096 characters
 	Text string `json:"text,omitempty"`
 	// Optional. For text messages, special entities like usernames, URLs, bot commands, etc. that appear in the text
-	Entities []MessageEntity `json:"entities,omitempty"`
+	Entities []*MessageEntity `json:"entities,omitempty"`
 	// Optional. Message is an animation, information about the animation.
 	// For backward compatibility, when this field is set, the document field will also be set
 	Animation *Animation `json:"animation,omitempty"`
@@ -208,7 +208,7 @@ type Message struct {
 	// Optional. Caption for the animation, audio, document, photo, video or voice, 0-1024 characters
 	Caption string `json:"caption,omitempty"`
 	// Optional. For messages with a caption, special entities like usernames, URLs, bot commands, etc. that appear in the caption
-	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
+	CaptionEntities []*MessageEntity `json:"caption_entities,omitempty"`
 	// Optional. Message is a shared contact, information about the contact
 	Contact *Contact `json:"contact,omitempty"`
 	// Optional. Message is a dice with random value
@@ -565,7 +565,7 @@ type Poll struct {
 	// Optional. Text that is shown when a user chooses an incorrect answer or taps on the lamp icon in a quiz-style poll, 0-200 characters
 	Explanation string `json:"explanation,omitempty"`
 	// Optional. Special entities like usernames, URLs, bot commands, etc. that appear in the explanation
-	ExplanationEntities []MessageEntity `json:"explanation_entities,omitempty"`
+	ExplanationEntities []*MessageEntity `json:"explanation_entities,omitempty"`
 	// Optional. Amount of time in seconds the poll will be active after creation
 	OpenPeriod int64 `json:"open_period,omitempty"`
 	// Optional. Point in time (Unix timestamp) when the poll will be automatically closed
@@ -838,7 +838,7 @@ type Game struct {
 	// Optional. Brief description of the game or high scores included in the game message. Can be automatically edited to include current high scores for the game when the bot calls setGameScore, or manually edited using editMessageText. 0-4096 characters.
 	Text string `json:"text,omitempty"`
 	// Optional. Special entities that appear in text, such as usernames, URLs, bot commands, etc.
-	TextEntities []MessageEntity `json:"text_entities,omitempty"`
+	TextEntities []*MessageEntity `json:"text_entities,omitempty"`
 	// Optional. Animation that will be displayed in the game message in chats. Upload via BotFather
 	Animation *Animation `json:"animation,omitempty"`
 }
@@ -1183,7 +1183,7 @@ type InputMediaPhoto struct {
 	// Optional. Mode for parsing entities in the photo caption. See formatting options for more details.
 	ParseMode string `json:"parse_mode,omitempty"`
 	// Optional. List of special entities that appear in the caption, which can be specified instead of parse_mode
-	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
+	CaptionEntities []*MessageEntity `json:"caption_entities,omitempty"`
 }
 
 func (in *InputMediaPhoto) SetInputMediaType() { in.Type = InputMediaTypePhoto }
@@ -1201,7 +1201,7 @@ type InputMediaVideo struct {
 	// Optional. Mode for parsing entities in the video caption. See formatting options for more details.
 	ParseMode string `json:"parse_mode,omitempty"`
 	// Optional. List of special entities that appear in the caption, which can be specified instead of parse_mode
-	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
+	CaptionEntities []*MessageEntity `json:"caption_entities,omitempty"`
 	// Optional. Video width
 	Width int `json:"width,omitempty"`
 	// Optional. Video height
@@ -1231,7 +1231,7 @@ type InputMediaAnimation struct {
 	// Optional. Mode for parsing entities in the animation caption. See formatting options for more details.
 	ParseMode string `json:"parse_mode,omitempty"`
 	// Optional. List of special entities that appear in the caption, which can be specified instead of parse_mode
-	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
+	CaptionEntities []*MessageEntity `json:"caption_entities,omitempty"`
 	// Optional. Animation width
 	Width int `json:"width,omitempty"`
 	// Optional. Animation height
@@ -1259,7 +1259,7 @@ type InputMediaAudio struct {
 	// Optional. Mode for parsing entities in the audio caption. See formatting options for more details.
 	ParseMode string `json:"parse_mode,omitempty"`
 	// Optional. List of special entities that appear in the caption, which can be specified instead of parse_mode
-	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
+	CaptionEntities []*MessageEntity `json:"caption_entities,omitempty"`
 	// Optional. Duration of the audio in seconds
 	Duration int64 `json:"duration,omitempty"`
 	// Optional. Performer of the audio
@@ -1287,7 +1287,7 @@ type InputMediaDocument struct {
 	// Optional. Mode for parsing entities in the document caption. See formatting options for more details.
 	ParseMode string `json:"parse_mode,omitempty"`
 	// Optional. List of special entities that appear in the caption, which can be specified instead of parse_mode
-	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
+	CaptionEntities []*MessageEntity `json:"caption_entities,omitempty"`
 	// Optional. Disables automatic server-side content type detection for files uploaded using multipart/form-data. Always True, if the document is sent as part of an album.
 	DisableContentTypeDetection bool `json:"disable_content_type_detection,omitempty"`
 }
