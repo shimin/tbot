@@ -7,7 +7,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"gitlab.com/tehidev/go/tbot/language"
+	"gitlab.com/tehidev/go/tbot/codes"
 )
 
 const (
@@ -16,15 +16,15 @@ const (
 )
 
 type Description struct {
-	FileBranches map[string][]interface{}            `yaml:"branches"`
-	FileStrings  map[string]map[language.Code]string `yaml:"strings"`
+	FileBranches map[string][]interface{}             `yaml:"branches"`
+	FileStrings  map[string]map[codes.Language]string `yaml:"strings"`
 
 	Branches map[string][]*BranchLine `yaml:"-"`
 
-	Actions   []string        `yaml:"-"`
-	Languages []language.Code `yaml:"-"`
+	Actions   []string         `yaml:"-"`
+	Languages []codes.Language `yaml:"-"`
 
-	DefaultLanguage language.Code
+	DefaultLanguage codes.Language
 }
 
 func (d *Description) HasBranch(branchName string) bool {
@@ -41,7 +41,7 @@ func (d *Description) HasAction(actionName string) bool {
 	return false
 }
 
-func (d *Description) HasLanguage(code language.Code) bool {
+func (d *Description) HasLanguage(code codes.Language) bool {
 	for _, lang := range d.Languages {
 		if lang == code {
 			return true
@@ -54,10 +54,10 @@ type BranchLine struct {
 	IsBranch     bool
 	BranchName   string
 	ActionName   string
-	ActionParams map[language.Code]ActionParams
+	ActionParams map[codes.Language]ActionParams
 }
 
-func ParseDescription(data []byte, defaultLanguage language.Code) (*Description, error) {
+func ParseDescription(data []byte, defaultLanguage codes.Language) (*Description, error) {
 	var desc Description
 
 	if err := yaml.Unmarshal(data, &desc); err != nil {
@@ -105,7 +105,7 @@ func (d *Description) checkExistingBranch(name string) error {
 }
 
 func (d *Description) findLanguages() error {
-	languages := map[language.Code]struct{}{}
+	languages := map[codes.Language]struct{}{}
 	for _, langValue := range d.FileStrings {
 		for lang := range langValue {
 			languages[lang] = struct{}{}
@@ -118,7 +118,7 @@ func (d *Description) findLanguages() error {
 		return fmt.Errorf("DefaultLanguage '%s' not found in description", d.DefaultLanguage)
 	}
 
-	d.Languages = make([]language.Code, 0, len(languages))
+	d.Languages = make([]codes.Language, 0, len(languages))
 	for lang := range languages {
 		d.Languages = append(d.Languages, lang)
 	}
@@ -167,9 +167,9 @@ func (d *Description) parseRawBranchLine(rawLine interface{}) (*BranchLine, erro
 	return nil, errors.New("invalid action")
 }
 
-func (d *Description) parseActionParams(actionAttributes interface{}) (map[language.Code]ActionParams, error) {
+func (d *Description) parseActionParams(actionAttributes interface{}) (map[codes.Language]ActionParams, error) {
 	if actionAttributes == nil {
-		langProps := make(map[language.Code]ActionParams)
+		langProps := make(map[codes.Language]ActionParams)
 		for _, lang := range d.Languages {
 			langProps[lang] = make(ActionParams)
 		}
@@ -177,7 +177,7 @@ func (d *Description) parseActionParams(actionAttributes interface{}) (map[langu
 	}
 
 	if values, ok := actionAttributes.(map[string]interface{}); ok {
-		langProps := make(map[language.Code]ActionParams)
+		langProps := make(map[codes.Language]ActionParams)
 
 		for _, lang := range d.Languages {
 			props := make(ActionParams)

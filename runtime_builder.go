@@ -7,7 +7,7 @@ import (
 	"io/ioutil"
 	"log"
 
-	"gitlab.com/tehidev/go/tbot/language"
+	"gitlab.com/tehidev/go/tbot/codes"
 )
 
 type RuntimeBuilder struct {
@@ -21,7 +21,7 @@ func NewRuntime() *RuntimeBuilder {
 	return &RuntimeBuilder{r: &Runtime{
 		context:         context.Background(),
 		storage:         newRuntimeMemoryStorage(),
-		defaultLanguage: language.English,
+		defaultLanguage: codes.English,
 		printError: func(err error) {
 			log.Println(err)
 		},
@@ -41,7 +41,7 @@ func (b *RuntimeBuilder) WithStorage(storage RuntimeStorage) *RuntimeBuilder {
 	return b
 }
 
-func (b *RuntimeBuilder) WithDefaultLanguage(lang language.Code) *RuntimeBuilder {
+func (b *RuntimeBuilder) WithDefaultLanguage(lang codes.Language) *RuntimeBuilder {
 	b.r.defaultLanguage = lang
 	return b
 }

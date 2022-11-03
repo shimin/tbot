@@ -3,7 +3,7 @@ package tbot
 import (
 	"mime/multipart"
 
-	"gitlab.com/tehidev/go/tbot/language"
+	"gitlab.com/tehidev/go/tbot/codes"
 )
 
 // File to send. Pass a file_id as string to send a file that exists on the Telegram servers (recommended),
@@ -68,7 +68,7 @@ type User struct {
 	// Optional. User's or bot's username
 	Username string `json:"username,omitempty"`
 	// Optional. IETF language tag of the user's language
-	LanguageCode language.Code `json:"language_code,omitempty"`
+	LanguageCode codes.Language `json:"language_code,omitempty"`
 	// Optional. True, if this user is a Telegram Premium user
 	IsPremium bool `json:"is_premium,omitempty"`
 	// Optional. True, if this user added the bot to the attachment menu

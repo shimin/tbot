@@ -333,7 +333,7 @@ import (
     "time"
 
     "gitlab.com/tehidev/go/tbot"
-    "gitlab.com/tehidev/go/tbot/language"
+    "gitlab.com/tehidev/go/tbot/codes"
 )
 
 func main() {
@@ -368,7 +368,7 @@ func main() {
         // WithDescriptionData([]byte("yaml file data")).
         // WithContext(context.Background()).
         WithDescriptionFile("runtime_test_script.yml").
-        WithDefaultLanguage(language.English).
+        WithDefaultLanguage(codes.English).
         WithErrorHandler(errorHandler).
         WithAction("typing_status", actionTypingStatus(client)).
         WithAction("send_message", actionSendMessage(client)).
@@ -469,10 +469,10 @@ func actionSelectUserLanguage(client *tbot.Client) tbot.Action {
 
             switch q.Data {
             case "ru":
-                ctx.Cursor.Language = language.Russian
+                ctx.Cursor.Language = codes.Russian
                 return ctx.Next()
             case "en":
-                ctx.Cursor.Language = language.English
+                ctx.Cursor.Language = codes.English
                 return ctx.Next()
             }
         }

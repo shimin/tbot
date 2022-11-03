@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"gitlab.com/tehidev/go/tbot/language"
+	"gitlab.com/tehidev/go/tbot/codes"
 )
 
 type Action func(ctx *Context) error
@@ -17,7 +17,7 @@ type Runtime struct {
 	context context.Context
 	storage RuntimeStorage
 
-	defaultLanguage language.Code
+	defaultLanguage codes.Language
 
 	printError func(error)
 
