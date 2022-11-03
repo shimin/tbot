@@ -16,12 +16,12 @@ tbot.Client -> tbot.Poller -> tbot.Queue -> tbot.Runtime
 ## some types
 
 ```go
-type Code string // package "tbot/language"
+type Language string // package "tbot/codes"
 
 type Cursor struct {
     ChatID int64 `json:"chatID"`
 
-    Language language.Code `json:"language"`
+    Language Language `json:"language"`
 
     BranchName string `json:"branchName"`
     BranchLine int    `json:"branchLine"`
