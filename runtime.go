@@ -64,6 +64,10 @@ func (r *Runtime) Call(chatID int64, branchName string) error {
 }
 
 func (r *Runtime) ServeUpdate(update *Update) error {
+	if update.User() == nil {
+		return nil
+	}
+
 	r.wg.Add(1)
 	defer r.wg.Done()
 
@@ -94,13 +98,10 @@ func (r *Runtime) ServeUpdate(update *Update) error {
 		}
 		cursor = &Cursor{
 			ChatID:     chat.ID,
-			Language:   codes.English,
+			Language:   update.User().LanguageCode,
 			BranchName: StartBranch,
 			BranchLine: 0,
 			ActionName: "",
-		}
-		if u := update.User(); u != nil {
-			cursor.Language = u.LanguageCode
 		}
 	}
 	return r.serveCursorWithError(cursor, update)
