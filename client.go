@@ -5,7 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"strconv"
 )
@@ -60,9 +60,9 @@ func (c *Client) Do(method string, src, dst interface{}) (err error) {
 		return &ErrClient{Code: res.StatusCode, Method: method, Details: http.StatusText(res.StatusCode)}
 	}
 
-	data, err := ioutil.ReadAll(res.Body)
+	data, err := io.ReadAll(res.Body)
 	if err != nil {
-		return &ErrClient{Err: err, Code: res.StatusCode, Method: method, Details: "ioutil.ReadAll(response.Body)"}
+		return &ErrClient{Err: err, Code: res.StatusCode, Method: method, Details: "io.ReadAll(response.Body)"}
 	}
 	var result clientResponse
 	if err = json.Unmarshal(data, &result); err != nil {

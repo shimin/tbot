@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io/ioutil"
 	"log"
+	"os"
 
 	"gitlab.com/tehidev/go/tbot/codes"
 )
@@ -77,7 +77,7 @@ func (b *RuntimeBuilder) Build() (*Runtime, error) {
 	}
 
 	if b.descFile != "" {
-		data, err := ioutil.ReadFile(b.descFile)
+		data, err := os.ReadFile(b.descFile)
 		if err != nil {
 			return nil, err
 		}

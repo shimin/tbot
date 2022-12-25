@@ -1,7 +1,6 @@
 package tbot_test
 
 import (
-	"io/ioutil"
 	"os"
 	"testing"
 
@@ -21,7 +20,7 @@ func TestClient(t *testing.T) {
 		Build()
 	assert.NoError(t, err)
 
-	fileData, err := ioutil.ReadFile("README.md")
+	fileData, err := os.ReadFile("README.md")
 	assert.NoError(t, err)
 
 	var offset int64 = 0
