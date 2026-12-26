@@ -1,4 +1,4 @@
-module gitlab.com/tehidev/go/tbot
+module github.com/shimin/tbot
 
 go 1.19
 

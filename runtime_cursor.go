@@ -1,7 +1,7 @@
 package tbot
 
 import (
-	"gitlab.com/tehidev/go/tbot/codes"
+	"github.com/shimin/tbot/codes"
 )
 
 type Cursor struct {

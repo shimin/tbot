@@ -2,37 +2,34 @@ package tbot
 
 import "sync"
 
-func newValueMutex() *valueMutex {
-	return &valueMutex{
-		x: make(map[int64]*sync.Mutex),
-	}
+type lockEntry struct {
+	sync.Mutex
+	refs int
 }
-
 type valueMutex struct {
-	x  map[int64]*sync.Mutex
 	mx sync.Mutex
+	x  map[int64]*lockEntry
 }
 
-func (vm *valueMutex) Lock(value int64) (unlock func()) {
+func newValueMutex() *valueMutex { return &valueMutex{x: make(map[int64]*lockEntry)} }
+
+func (vm *valueMutex) Lock(value int64) func() {
 	vm.mx.Lock()
-
-	currMutex, ok := vm.x[value]
-	if !ok {
-		currMutex = new(sync.Mutex)
-		vm.x[value] = currMutex
+	e := vm.x[value]
+	if e == nil {
+		e = new(lockEntry)
+		vm.x[value] = e
 	}
-
+	e.refs++ // Includes waiters so later callers cannot bypass them.
 	vm.mx.Unlock()
-
-	currMutex.Lock()
-
-	unlock = func() {
-		currMutex.Unlock()
-
+	e.Lock()
+	return func() {
+		e.Unlock()
 		vm.mx.Lock()
-		delete(vm.x, value)
+		e.refs--
+		if e.refs == 0 {
+			delete(vm.x, value)
+		}
 		vm.mx.Unlock()
 	}
-
-	return
 }

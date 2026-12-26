@@ -1,3 +1,5 @@
+Fork of [tehidev/tbot v1.32.0](https://gitlab.com/tehidev/go/tbot/-/tree/v1.32.0). See [review and changes](REVIEW.md).
+
 # tBot - telegram bot processing library
 
 ### A lot of components for telegram bot design, includes:
@@ -65,7 +67,7 @@ import (
     "io/ioutil"
     "os"
 
-    "gitlab.com/tehidev/go/tbot"
+    "github.com/shimin/tbot"
 )
 
 func main() {
@@ -203,7 +205,7 @@ import (
     "fmt"
     "os"
 
-    "gitlab.com/tehidev/go/tbot"
+    "github.com/shimin/tbot"
 )
 
 func main() {
@@ -260,7 +262,7 @@ import (
     "os"
     "time"
 
-    "gitlab.com/tehidev/go/tbot"
+    "github.com/shimin/tbot"
 )
 
 func main() {
@@ -332,8 +334,8 @@ import (
     "strconv"
     "time"
 
-    "gitlab.com/tehidev/go/tbot"
-    "gitlab.com/tehidev/go/tbot/codes"
+    "github.com/shimin/tbot"
+    "github.com/shimin/tbot/codes"
 )
 
 func main() {

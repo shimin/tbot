@@ -3,7 +3,7 @@ package tbot
 import (
 	"mime/multipart"
 
-	"gitlab.com/tehidev/go/tbot/codes"
+	"github.com/shimin/tbot/codes"
 )
 
 // File to send. Pass a file_id as string to send a file that exists on the Telegram servers (recommended),

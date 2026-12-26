@@ -24,7 +24,8 @@ func (c *Client) Close() error {
 
 func (c *Client) GetUpdates(req *RequestGetUpdates) ([]*Update, error) {
 	var res []*Update
-	return res, c.Do("getUpdates", req, &res)
+	err := c.Do("getUpdates", req, &res)
+	return res, err
 }
 
 func (c *Client) SendMessage(req *RequestSendMessage) (*Message, error) {

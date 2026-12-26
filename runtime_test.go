@@ -10,8 +10,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"gitlab.com/tehidev/go/tbot"
-	"gitlab.com/tehidev/go/tbot/codes"
+	"github.com/shimin/tbot"
+	"github.com/shimin/tbot/codes"
 )
 
 func TestRuntime(t *testing.T) {

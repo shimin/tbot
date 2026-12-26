@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"gitlab.com/tehidev/go/tbot/codes"
+	"github.com/shimin/tbot/codes"
 )
 
 type Action func(ctx *Context) error
@@ -64,7 +64,7 @@ func (r *Runtime) Call(chatID int64, branchName string) error {
 }
 
 func (r *Runtime) ServeUpdate(update *Update) error {
-	if update.User() == nil {
+	if update == nil || update.Chat() == nil || update.User() == nil {
 		return nil
 	}
 

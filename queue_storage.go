@@ -24,7 +24,12 @@ type QueueMemoryStorage struct {
 }
 
 func (s *QueueMemoryStorage) GetChats() (ids []int64, err error) {
-	return []int64{}, nil
+	s.mx.Lock()
+	defer s.mx.Unlock()
+	for id := range s.updatesByUsers {
+		ids = append(ids, id)
+	}
+	return ids, nil
 }
 
 func (s *QueueMemoryStorage) PeekUpdate(chatID int64) (*Update, error) {

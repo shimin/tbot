@@ -9,7 +9,7 @@ type Queue struct {
 	storage QueueStorage
 	handler BotHandler
 
-	chatsWorkers map[int64]struct{}
+	chatsWorkers map[int64]bool
 
 	done chan struct{}
 
@@ -28,11 +28,22 @@ func (q *Queue) WorkersCount() int {
 }
 
 func (q *Queue) Stop() {
-	close(q.done)
+	q.mx.Lock()
+	select {
+	case <-q.done:
+	default:
+		close(q.done)
+	}
+	q.mx.Unlock()
 	q.wg.Wait()
 }
 
 func (q *Queue) ServeUpdate(update *Update) error {
+	if update == nil || update.Chat() == nil {
+		return nil
+	}
+	q.mx.Lock()
+	defer q.mx.Unlock()
 	select {
 	case <-q.done:
 		return io.ErrClosedPipe
@@ -41,7 +52,7 @@ func (q *Queue) ServeUpdate(update *Update) error {
 		if err := q.storage.PushUpdate(chat.ID, update); err != nil {
 			return err
 		}
-		q.checkUpdate(chat.ID)
+		q.scheduleLocked(chat.ID)
 		return nil
 	}
 }
@@ -52,18 +63,20 @@ func (q *Queue) fetchUpdates() error {
 		return err
 	}
 	for _, id := range chats {
-		q.checkUpdate(id)
+		q.mx.Lock()
+		q.scheduleLocked(id)
+		q.mx.Unlock()
 	}
 	return nil
 }
 
-func (q *Queue) checkUpdate(chatID int64) {
-	q.mx.Lock()
-	defer q.mx.Unlock()
+func (q *Queue) scheduleLocked(chatID int64) {
 	if _, ok := q.chatsWorkers[chatID]; !ok {
 		q.wg.Add(1)
-		q.chatsWorkers[chatID] = struct{}{}
+		q.chatsWorkers[chatID] = false
 		go q.receiveUpdates(chatID)
+	} else {
+		q.chatsWorkers[chatID] = true
 	}
 }
 
@@ -71,7 +84,15 @@ func (q *Queue) receiveUpdates(chatID int64) {
 	defer q.wg.Done()
 	defer func() {
 		q.mx.Lock()
+		dirty := q.chatsWorkers[chatID]
 		delete(q.chatsWorkers, chatID)
+		select {
+		case <-q.done:
+		default:
+			if dirty {
+				q.scheduleLocked(chatID)
+			}
+		}
 		q.mx.Unlock()
 	}()
 
@@ -80,6 +101,9 @@ func (q *Queue) receiveUpdates(chatID int64) {
 		case <-q.done:
 			return
 		default:
+			q.mx.Lock()
+			q.chatsWorkers[chatID] = false
+			q.mx.Unlock()
 			if err := q.receiveUpdate(chatID); err != nil {
 				if err != errQueueNoUpdates {
 					q.OnTBotError(err)

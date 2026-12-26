@@ -12,9 +12,10 @@ var (
 type ErrClient struct {
 	Err error
 
-	Code    int
-	Method  string
-	Details string
+	RetryAfter int // Telegram flood control delay in seconds
+	Code       int
+	Method     string
+	Details    string
 }
 
 func (e *ErrClient) Unwrap() error { return e.Err }

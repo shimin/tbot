@@ -7,7 +7,6 @@ import (
 
 func NewPoller() *PollerBuilder {
 	return &PollerBuilder{&Poller{
-		done:        false,
 		stop:        make(chan struct{}),
 		storage:     newPollerEmptyStorage(),
 		pollLimit:   100,

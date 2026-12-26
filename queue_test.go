@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"gitlab.com/tehidev/go/tbot"
+	"github.com/shimin/tbot"
 )
 
 func TestQueue(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"gitlab.com/tehidev/go/tbot/codes"
+	"github.com/shimin/tbot/codes"
 )
 
 const (

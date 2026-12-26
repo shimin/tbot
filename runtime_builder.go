@@ -7,7 +7,7 @@ import (
 	"log"
 	"os"
 
-	"gitlab.com/tehidev/go/tbot/codes"
+	"github.com/shimin/tbot/codes"
 )
 
 type RuntimeBuilder struct {

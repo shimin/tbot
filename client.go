@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -28,6 +29,9 @@ func (c *Client) Stop() {
 }
 
 func (c *Client) Do(method string, src, dst interface{}) (err error) {
+	return c.do(c.ctx, method, src, dst)
+}
+func (c *Client) do(ctx context.Context, method string, src, dst interface{}) (err error) {
 	url := fmt.Sprintf("%s/bot%s/%s", c.endPoint, c.accessToken, method)
 
 	ctype := "application/json"
@@ -45,19 +49,35 @@ func (c *Client) Do(method string, src, dst interface{}) (err error) {
 		}
 	}
 
-	req, err := http.NewRequestWithContext(c.ctx, http.MethodPost, url, bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
-		return &ErrClient{Err: err, Method: method, Details: "http.NewRequestWithContext"}
+		return &ErrClient{Err: errors.New("invalid request URL"), Method: method, Details: "http.NewRequestWithContext"}
 	}
 	req.Header.Set("Content-Type", ctype)
 
 	res, err := c.http.Do(req)
 	if err != nil {
+		if ctx.Err() != nil {
+			err = ctx.Err()
+		} else {
+			err = errors.New("transport failed")
+		}
 		return &ErrClient{Err: err, Method: method, Details: "http.Do"}
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return &ErrClient{Code: res.StatusCode, Method: method, Details: http.StatusText(res.StatusCode)}
+		failure := &ErrClient{Code: res.StatusCode, Method: method, Details: http.StatusText(res.StatusCode)}
+		if res.StatusCode == 429 {
+			var body struct {
+				Parameters struct {
+					Seconds int `json:"retry_after"`
+				} `json:"parameters"`
+			}
+			if json.NewDecoder(io.LimitReader(res.Body, 65536)).Decode(&body) == nil {
+				failure.RetryAfter = body.Parameters.Seconds
+			}
+		}
+		return failure
 	}
 
 	data, err := io.ReadAll(res.Body)
